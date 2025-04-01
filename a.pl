@@ -10,6 +10,7 @@ usable(What, On) :-
     at(On, Here),
     i_am_at(Here).
 
+/* Checking if person is at the place*/
 can_talk(Who) :-
     at(Who, Here),
     i_am_at(Here).
@@ -23,6 +24,7 @@ take(X) :-
 
 take(X) :-
         i_am_at(Place),
+        pickupable(X),
         at(X, Place),
         retract(at(X, Place)),
         assert(holding(X)),
@@ -32,16 +34,17 @@ take(X) :-
 /* Allows items like keys to be hidden inside other objects.
 For example a key might be in a chest and won't be obviously listed with the look command*/
 take(X) :-
-    i_am_at(Place),
-    at(Container, Place),
-    at(X, Container),
-    retract(at(X, Container)),
-    assert(holding(X)),
-    write('OK.'),
-    !, nl.
+        i_am_at(Place),
+        pickupable(X),
+        at(Container, Place),
+        at(X, Container),
+        retract(at(X, Container)),
+        assert(holding(X)),
+        write('OK.'),
+        !, nl.
 
 take(_) :-
-        write('I don''t see it here.'),
+        write('I can''t pick that up.'),
         nl.
 
 
@@ -59,7 +62,11 @@ drop(_) :-
         write('You aren''t holding it!'),
         nl.
 
-
+inventory :-
+    holding(X),
+    write(X),
+    nl,
+    fail.
 
 
 /* These rules define the direction letters as calls to go/1. */
@@ -135,6 +142,9 @@ instructions :-
         write('take(Object).      -- to pick up an object.'), nl,
         write('drop(Object).      -- to put down an object.'), nl,
         write('look.              -- to look around you again.'), nl,
+        write('talk(Who).         -- talk to someone'), nl,
+        write('describe(What).    -- specific description'), nl,
+        write('use(What, On what) -- use item on something'), nl,
         write('instructions.      -- to see this message again.'), nl,
         write('halt.              -- to end the game and quit.'), nl,
         nl.
@@ -164,14 +174,16 @@ use(_, _) :-
 
 i_am_at(cell).
 
+pickupable(key).
 at(key, bed).
 at(bed, cell).
 at(door, cell).
-at(pufferfish, cell).
+
+at(guard, cell).
 
 /*No idea how to do arithmetic rn for this interaction*/
-talk(pufferfish) :-
-    can_talk(pufferfish),
+talk(guard) :-
+    can_talk(guard),
     write('Don''t talk to me'), !.
 
 talk(_) :-
