@@ -151,7 +151,7 @@ instructions :-
         write('look.              -- to look around you again.'), nl,
         write('talk(Who).         -- talk to someone'), nl,
         write('say(What)          -- say something'), nl,
-        write('describe(What).    -- specific description'), nl,
+        write('inspect(What).     -- get a closer description'), nl,
         write('use(What, On what) -- use item on something'), nl,
         write('instructions.      -- to see this message again.'), nl,
         write('halt.              -- to end the game and quit.'), nl,
@@ -164,10 +164,8 @@ start :-
         instructions,
         look.
 
-
-/* These rules describe the various rooms.  Depending on
-   circumstances, a room may have more than one description. */
-
+/* Start location */
+i_am_at(cell).
 
 /* Usable items*/
 
@@ -179,8 +177,6 @@ use(key, door) :-
 use(_, _) :-
     write('Can''t use that here').
 
-
-i_am_at(cell).
 /* Paths */
 
 
@@ -206,7 +202,7 @@ talk(guard) :-
     increment(N),
     write('Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.'), nl, !.
 
-% I'm going to use this mechanic later, this solution seems better now tho.
+% I will use this mechanic later, this solution seems better now tho.
 % talk(guard) :-
 %     can_talk(guard),
 %     guard_irritation(N),
@@ -225,6 +221,8 @@ talk(guard) :-
 talk(_) :-
     write('Can''t talk right now').
 
+/* Say events */
+
 say(shark) :-
     i_am_at(cell),
     \+ pickupable(key),
@@ -234,8 +232,53 @@ say(shark) :-
     assert(pickupable(key)), !.
 
 say(_) :-
-    write('It had no effect').
+    write('It had no effect.').
 
+/* Item/Object descriptions */
+
+inspect(guard) :-
+    write('
+    It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
+    On one of his fins hangs a key. Maybe you could say something to distract him.
+    '), nl, !.
+
+inspect(guard) :-
+    pickupable(key),
+    write('
+    The guard can''t stop being mad at you and thus can''t shrink no matter how much he tries.
+    '), nl, !.
+
+inspect(door) :-
+    path(cell, n, corridor),
+    write('
+    It''s open.
+    '), nl, !.
+
+inspect(door) :-
+    write('
+    The door is locked. There is a padlock keeping it in place.
+    '), nl, !.
+
+inspect(painting) :-
+    i_am_at(corridor),
+    write('
+    You take a closer look at the painting
+
+    A meticulously crafted painting portraying a battle of various fish against sharks.
+    The army stands united under the command of the fish prince fighting bravely in the frontlines.
+    The day marks a new era in fish history.
+
+    The great shark war 1986, Leonardo da Fin-ci.
+    '), nl, !.
+
+inspect(painting) :-
+    i_am_at(cell),
+    write('
+    A painting covers the wall outside your cell. You can spot some sharks,
+    but you''d have to get closer to see more details.
+    '), nl, !.
+
+/* Room descriptions*/
 
 describe(cell) :-
     write('
@@ -243,49 +286,8 @@ describe(cell) :-
     Outside the bars stands, or rather swims, a guard.
     '), nl.
 
-describe(guard) :-
+describe(corridor) :-
     write('
-    It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
-    On one of his fins hangs a key. Maybe you could say something to distract him.
-    '), nl, !.
-
-describe(guard) :-
-    pickupable(key),
-    write('
-    The guard can''t stop being mad at you and thus can''t shrink no matter how much he tries.
-    '), nl, !.
-
-describe(door) :-
-    path(cell, n, corridor),
-    write('
-    It''s open.
-    '), nl, !.
-
-describe(door) :-
-    write('
-    The door is locked. There is a padlock keeping it in place.
-    '), nl, !.
-
-describe(painting) :-
-    i_am_at(corridor),
-    write('
-    You take a closer look at the painting
-
-    A meticulously crafted painting portraying a battle between various fish against sharks.
-    The army stands united under the command of the fish prince fighting bravely in the frontlines.
-    The day marks a new era in fish history.
-
-    The great shark war 1986, Leonardo da Fin-ci.
-    '), nl, !.
-
-describe(painting) :-
-    i_am_at(cell),
-    write('
-    A painting covers the wall outside your cell. You can spot some sharks,
-    but you''d have to get closer to see more details.
-    '), nl, !.
-
-describe(corridor) :- write('
     The guard is firmly stuck in the narrow corridor.
     There is a cell north and the prison extends further west.
     '), nl.
