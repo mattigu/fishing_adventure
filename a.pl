@@ -1,8 +1,15 @@
 /* <The name of this game>, by <your name goes here>. */
 
-:- dynamic i_am_at/1, at/2, holding/1, path/3.
+:- dynamic i_am_at/1, at/2, holding/1, path/3, guard_irritation/1, pickupable/1, guard_not_alarmed/0.
 :- retractall(at(_, _)), retractall(i_am_at(_)), retractall(alive(_)).
 
+
+/* Increment guard irriation meter*/
+guard_irritation(0).
+increment(N) :-
+    retract(guard_irritation(N)),
+    NewN is N + 1,
+    assert(guard_irritation(NewN)).
 
 /* Defining object usage */
 usable(What, On) :-
@@ -143,6 +150,7 @@ instructions :-
         write('drop(Object).      -- to put down an object.'), nl,
         write('look.              -- to look around you again.'), nl,
         write('talk(Who).         -- talk to someone'), nl,
+        write('say(What)          -- say something'), nl,
         write('describe(What).    -- specific description'), nl,
         write('use(What, On what) -- use item on something'), nl,
         write('instructions.      -- to see this message again.'), nl,
@@ -161,7 +169,7 @@ start :-
    circumstances, a room may have more than one description. */
 
 
-/* Cell layout*/
+/* Usable items*/
 
 use(key, door) :-
     usable(key, door),
@@ -173,33 +181,114 @@ use(_, _) :-
 
 
 i_am_at(cell).
+/* Paths */
 
-pickupable(key).
-at(key, bed).
-at(bed, cell).
-at(door, cell).
 
+/* Pickupables*/
+
+/* Npc locations */
 at(guard, cell).
 
-/*No idea how to do arithmetic rn for this interaction*/
+/* Item locations */
+
+at(door, cell).
+at(key, guard).
+at(painting, cell).
+at(painting, corridor).
+
+
+/* Dialogues*/
+
 talk(guard) :-
     can_talk(guard),
-    write('Don''t talk to me'), !.
+    guard_irritation(N),
+    N = 0,
+    increment(N),
+    write('Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.'), nl, !.
+
+% I'm going to use this mechanic later, this solution seems better now tho.
+% talk(guard) :-
+%     can_talk(guard),
+%     guard_irritation(N),
+%     N = 1,
+%     increment(N),
+%     write('Talk to me again and you''re fin-ished'), nl, !.
+
+% talk(guard) :-
+%     can_talk(guard),
+%     guard_irritation(N),
+%     N > 1,
+%     increment(N),
+%     write('I said, DON''T TALK TO ME'), nl, !.
+
 
 talk(_) :-
     write('Can''t talk right now').
 
+say(shark) :-
+    i_am_at(cell),
+    \+ pickupable(key),
+    write('
+    The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
+    stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
+    assert(pickupable(key)), !.
 
-describe(cell) :- write('
-    You find yourself on the floor in a old damp prison cell underwater.
-    Outside stands a human-like pufferfish. It seems to be the guard here.
+say(_) :-
+    write('It had no effect').
+
+
+describe(cell) :-
+    write('
+    A damp underwater cell. Not even a bed inside. You hear muffled echoes filling the silence.
+    Outside the bars stands, or rather swims, a guard.
     '), nl.
 
-describe(bed) :- write('
-    On the bed there lies a key.
-    '), nl.
+describe(guard) :-
+    write('
+    It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
+    On one of his fins hangs a key. Maybe you could say something to distract him.
+    '), nl, !.
 
-describe(corridor) :- write('The guard is firmly stuck in the narrow corridor. The prison extends further west'), nl.
+describe(guard) :-
+    pickupable(key),
+    write('
+    The guard can''t stop being mad at you and thus can''t shrink no matter how much he tries.
+    '), nl, !.
+
+describe(door) :-
+    path(cell, n, corridor),
+    write('
+    It''s open.
+    '), nl, !.
+
+describe(door) :-
+    write('
+    The door is locked. There is a padlock keeping it in place.
+    '), nl, !.
+
+describe(painting) :-
+    i_am_at(corridor),
+    write('
+    You take a closer look at the painting
+
+    A meticulously crafted painting portraying a battle between various fish against sharks.
+    The army stands united under the command of the fish prince fighting bravely in the frontlines.
+    The day marks a new era in fish history.
+
+    The great shark war 1986, Leonardo da Fin-ci.
+    '), nl, !.
+
+describe(painting) :-
+    i_am_at(cell),
+    write('
+    A painting covers the wall outside your cell. You can spot some sharks,
+    but you''d have to get closer to see more details.
+    '), nl, !.
+
+describe(corridor) :- write('
+    The guard is firmly stuck in the narrow corridor.
+    There is a cell north and the prison extends further west.
+    '), nl.
 
 
 
