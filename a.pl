@@ -1,7 +1,18 @@
 /* <The name of this game>, by <your name goes here>. */
 
-:- dynamic i_am_at/1, at/2, holding/1, path/3, guard_irritation/1, pickupable/1, guard_not_alarmed/0.
-:- retractall(at(_, _)), retractall(i_am_at(_)), retractall(alive(_)).
+:- dynamic
+    i_am_at/1,
+    at/2,
+    holding/1,
+    path/3,
+    guard_irritation/1,
+    pickupable/1,
+    guard_not_alarmed/0.
+
+:-
+    retractall(at(_, _)),
+    retractall(i_am_at(_)),
+    retractall(alive(_)).
 
 
 /* Increment guard irriation meter*/
@@ -85,6 +96,10 @@ s :- go(s).
 e :- go(e).
 
 w :- go(w).
+
+u :- go(u).
+
+d :- go(d).
 
 
 /* This rule tells how to move in a given direction. */
@@ -178,12 +193,45 @@ use(_, _) :-
     write('Can''t use that here').
 
 /* Paths */
+path(corridor, n, abandoned_cell).
+path(abandoned, s, corridor).
 
+path(corridor, w, staircase).
+path(staircase, e, coridor).
+
+path(staircase, u, ground_floor).
+path(ground_floor, d, staircase).
+
+path(ground_floor, e, kitchen).
+path(kitchen, w, ground_floor).
+
+path(kitchen, n, streets).
+path(streets, s, kitchen).
+
+path(streets, w, garbage_dump).
+path(garbage_dump, e, streets).
+
+path(streets, e, outskirts).
+path(outskirts, w, streets).
+
+path(outskirts, n, elevator_room).
+path(elevator_room, s, outskirts).
+
+path(elevator_room, n, elevator).
+path(elevator, s, elevator_room).
+
+path(elevator, u, outside).
 
 /* Pickupables*/
+% rope
+% energy source
+% lever
 
 /* Npc locations */
 at(guard, cell).
+
+at(shady_dealer, market).
+at(king, kings_chambers).
 
 /* Item locations */
 
@@ -191,6 +239,14 @@ at(door, cell).
 at(key, guard).
 at(painting, cell).
 at(painting, corridor).
+
+at(fishbones, abandoned_cell).
+at(note, fishbones).
+at(schemat, fishbones).
+
+at(energy_source, shady_dealer).
+at(lever, garbage_dump).
+at(rope, kitchen).
 
 
 /* Dialogues*/
@@ -278,6 +334,10 @@ inspect(painting) :-
     but you''d have to get closer to see more details.
     '), nl, !.
 
+inspect(fishbones) :-
+    i_am_at(abandoned_cell),
+    write('cool fish'), nl, !.
+
 /* Room descriptions*/
 
 describe(cell) :-
@@ -292,6 +352,57 @@ describe(corridor) :-
     There is a cell north and the prison extends further west.
     '), nl.
 
+describe(abandoned_cell) :-
+    write('
+    There is a fish skeleton, somethings sticking out of its stomach.
+    '), nl.
 
+describe(staircase) :-
+    write('
+    Staircase description
+    '), nl.
 
+describe(kings_chambers) :-
+    write('
+    Kings chambers description
+    '), nl.
 
+describe(elevator_room) :-
+    write('
+    Elevator rooms description
+    '), nl.
+
+describe(market) :-
+    write('
+    markets description
+    '), nl.
+
+describe(garbage_dump) :-
+    write('
+    garbage dumps description
+    '), nl.
+
+describe(kitchen) :-
+    write('
+    kitchens description
+    '), nl.
+
+describe(streets) :-
+    write('
+    streets description
+    '), nl.
+
+describe(ground_floor) :-
+    write('
+    ground floor description
+    '), nl.
+
+describe(elevator) :-
+    write('
+    elevators description
+    '), nl.
+
+describe(outskirts) :-
+    write('
+    outskirts description
+    '), nl.
