@@ -194,7 +194,7 @@ use(_, _) :-
 
 /* Paths */
 path(corridor, n, abandoned_cell).
-path(abandoned, s, corridor).
+path(abandoned_cell, s, corridor).
 
 path(corridor, w, staircase).
 path(staircase, e, coridor).
@@ -240,6 +240,10 @@ at(key, guard).
 at(painting, cell).
 at(painting, corridor).
 
+at(chest, staircase).
+at(costume, chest).
+at(fishing rod, chest).
+
 at(fishbones, abandoned_cell).
 at(note, fishbones).
 at(schemat, fishbones).
@@ -284,7 +288,7 @@ say(shark) :-
     \+ pickupable(key),
     write('
     The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
-    stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
+    stuck in the corridor between prison bars from both sides. The key is now within your reach.'), nl,
     assert(pickupable(key)), !.
 
 say(_) :-
@@ -292,10 +296,18 @@ say(_) :-
 
 /* Item/Object descriptions */
 
+/* Makes specifying location not required in every inspect.*/
+inspect(X) :-
+    i_am_at(Here),
+    \+ at(X, Here),
+    write('
+    Can''t inspect that.
+    '), !.
+
 inspect(guard) :-
     write('
     It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
-    On one of his fins hangs a key. Maybe you could say something to distract him.
+    On one of his fins hangs a key. He seems really nervous, maybe you could say something to distract him.
     '), nl, !.
 
 inspect(guard) :-
@@ -318,8 +330,6 @@ inspect(door) :-
 inspect(painting) :-
     i_am_at(corridor),
     write('
-    You take a closer look at the painting
-
     A meticulously crafted painting portraying a battle of various fish against sharks.
     The army stands united under the command of the fish prince fighting bravely in the frontlines.
     The day marks a new era in fish history.
@@ -338,18 +348,24 @@ inspect(fishbones) :-
     i_am_at(abandoned_cell),
     write('cool fish'), nl, !.
 
+inspect(chest) :-
+    write('
+    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your fishing rod and
+    a fish costume. Was one of the prisoners impersonating someone?
+    '), nl, !.
+
 /* Room descriptions*/
 
 describe(cell) :-
     write('
     A damp underwater cell. Not even a bed inside. You hear muffled echoes filling the silence.
-    Outside the bars stands, or rather swims, a guard.
+    Behind the bars stands, or rather swims, a guard.
     '), nl.
 
 describe(corridor) :-
     write('
     The guard is firmly stuck in the narrow corridor.
-    There is a cell north and the prison extends further west.
+    There is a cell north and a door to your west..
     '), nl.
 
 describe(abandoned_cell) :-
@@ -359,7 +375,7 @@ describe(abandoned_cell) :-
 
 describe(staircase) :-
     write('
-    Staircase description
+    A staircase. It continues further up than you can see.
     '), nl.
 
 describe(kings_chambers) :-
