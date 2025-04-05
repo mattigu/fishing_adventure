@@ -343,20 +343,6 @@ say(_) :-
     write('It had no effect.').
 
 /* Item/Object descriptions */
-inspect(X) :-
-    i_am_at(Here),
-    \+ at(X, Here),
-    write('
-    Can''t inspect that
-    '), !.
-
-/* Makes specifying location not required in every inspect.*/
-inspect(X) :-
-    i_am_at(Here),
-    \+ at(X, Here),
-    write('
-    Can''t inspect that.
-    '), !.
 
 /* Makes specifying location not required in every inspect.*/
 inspect(X) :-
@@ -449,34 +435,6 @@ inspect(toolbox) :-
     Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
     '), nl, !.
 
-
-inspect(chest) :-
-    write('
-    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your fishing rod and
-    a fish costume. Was one of the prisoners impersonating someone?
-    '), nl, !.
-
-inspect(cabinet) :-
-    write('
-    The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
-    '), nl, !.
-
-inspect(tables) :-
-    write('
-    The tables haven''t been used it a while. It looks like whoever was here left suddenly.
-    '), nl, !.
-
-inspect(shelves) :-
-    write('
-    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the pond a few years ago.
-    '), nl, !.
-
-inspect(toolbox) :-
-    write('
-    Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
-    '), nl, !.
-
-
 /* Room descriptions*/
 
 describe(cell) :-
@@ -521,45 +479,20 @@ describe(kitchen) :-
 
 describe(streets) :-
     write('
-    streets description
-    '), nl.
-
-describe(kings_chambers) :-
-    write('
-    Kings chambers description
-    '), nl.
-
-describe(elevator_room) :-
-    write('
-    Elevator rooms description
+    Normal fishy street.
     '), nl.
 
 describe(market) :-
     write('
     You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
-    You see a mechanic vendor at the end of an alley he might have what you''re looking for.
+    You see a mechanic vendor at the end of an alley he might have what you''ve been looking for.
     '), nl.
 
 describe(junkyard) :-
     write('
     With a ginormous pile of rubbish,
     you can see something''s shining on the very far tip of this mountain.
-    '), nl.
-
-describe(kitchen) :-
-    write('
-    kitchens description
-    '), nl.
-
-describe(streets) :-
-    write('
-    streets description
-    '), nl.
-
-describe(ground_floor) :-
-    write('
-    ground floor description
     '), nl.
 
 describe(elevator) :-
@@ -570,4 +503,14 @@ describe(elevator) :-
 describe(outskirts) :-
     write('
     outskirts description
+    '), nl.
+
+describe(elevator_room) :-
+    write('
+    Elevator rooms description
+    '), nl.
+
+describe(kings_chambers) :-
+    write('
+    Kings chambers description
     '), nl.
