@@ -7,7 +7,8 @@
     path/3,
     guard_irritation/1,
     pickupable/1,
-    guard_not_alarmed/0.
+    guard_not_alarmed/0,
+    wearing_costume/0.
 
 :-
     retractall(at(_, _)),
@@ -187,7 +188,15 @@ i_am_at(cell).
 use(key, door) :-
     usable(key, door),
     assert(path(cell, n, corridor)),
-    assert(path(corridor, s, cell)), !.
+    assert(path(corridor, s, cell)),
+    write('The door unlocks.'), !.
+
+use(costume, _) :-
+    holding(costume),
+    assert(wearing_costume),
+    write('
+    It'' a tight fit but you manage to put it on.
+    '), !.
 
 use(_, _) :-
     write('Can''t use that here').
@@ -223,6 +232,8 @@ path(elevator, s, elevator_room).
 path(elevator, u, outside).
 
 /* Pickupables*/
+pickupable(fishing_rod).
+pickupable(costume).
 % rope
 % energy source
 % lever
@@ -242,15 +253,22 @@ at(painting, corridor).
 
 at(chest, staircase).
 at(costume, chest).
-at(fishing rod, chest).
+at(fishing_rod, chest).
 
 at(fishbones, abandoned_cell).
 at(note, fishbones).
 at(schemat, fishbones).
 
+at(cabinet, kitchen).
+at(bait, cabinet).
+at(tables, kitchen).
+at(shelves, kitchen).
+at(toolbox, kitchen).
+at(rope, toolbox).
+
+
 at(energy_source, shady_dealer).
 at(lever, garbage_dump).
-at(rope, kitchen).
 
 
 /* Dialogues*/
@@ -260,7 +278,9 @@ talk(guard) :-
     guard_irritation(N),
     N = 0,
     increment(N),
-    write('Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.'), nl, !.
+    write('
+    Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
+    '), nl, !.
 
 % I will use this mechanic later, this solution seems better now tho.
 % talk(guard) :-
@@ -289,7 +309,7 @@ say(shark) :-
     write('
     The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. The key is now within your reach.'), nl,
-    assert(pickupable(key)), !.
+    assert(pickupable(key)), nl, !.
 
 say(_) :-
     write('It had no effect.').
@@ -307,7 +327,7 @@ inspect(X) :-
 inspect(guard) :-
     write('
     It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
-    On one of his fins hangs a key. He seems really nervous, maybe you could say something to distract him.
+    On one of his fins hangs a key. He seems very anxious, maybe you could say something to distract him.
     '), nl, !.
 
 inspect(guard) :-
@@ -324,7 +344,7 @@ inspect(door) :-
 
 inspect(door) :-
     write('
-    The door is locked. There is a padlock keeping it in place.
+    The door is locked. A is padlock keeping it in place.
     '), nl, !.
 
 inspect(painting) :-
@@ -354,6 +374,27 @@ inspect(chest) :-
     a fish costume. Was one of the prisoners impersonating someone?
     '), nl, !.
 
+inspect(cabinet) :-
+    write('
+    The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
+    '), nl, !.
+
+inspect(tables) :-
+    write('
+    The tables haven''t been used it a while. It looks like whoever was here left suddenly.
+    '), nl, !.
+
+inspect(shelves) :-
+    write('
+    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the pond a few years ago.
+    '), nl, !.
+
+inspect(toolbox) :-
+    write('
+    Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
+    '), nl, !.
+
+
 /* Room descriptions*/
 
 describe(cell) :-
@@ -365,7 +406,7 @@ describe(cell) :-
 describe(corridor) :-
     write('
     The guard is firmly stuck in the narrow corridor.
-    There is a cell north and a door to your west..
+    There is a cell north and a door to your west.
     '), nl.
 
 describe(abandoned_cell) :-
@@ -376,6 +417,25 @@ describe(abandoned_cell) :-
 describe(staircase) :-
     write('
     A staircase. It continues further up than you can see.
+    '), nl.
+
+describe(ground_floor) :-
+    write('
+    A grand hall. You stand on a red carpet in a luxurious, brightly lit room.
+    The walls are filled with multiple pictures of who you assume to be previous kings.
+    On your west there is a massive golden door decorated with beautiful patterns.
+
+    Opposite it is a regular door.
+    ').
+
+describe(kitchen) :-
+    write('
+    An empty kitchen filled with various bugs, worms and other yummy fish food.
+    '), nl.
+
+describe(streets) :-
+    write('
+    streets description
     '), nl.
 
 describe(kings_chambers) :-
@@ -396,21 +456,6 @@ describe(market) :-
 describe(garbage_dump) :-
     write('
     garbage dumps description
-    '), nl.
-
-describe(kitchen) :-
-    write('
-    kitchens description
-    '), nl.
-
-describe(streets) :-
-    write('
-    streets description
-    '), nl.
-
-describe(ground_floor) :-
-    write('
-    ground floor description
     '), nl.
 
 describe(elevator) :-
