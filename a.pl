@@ -121,7 +121,8 @@ look :-
         i_am_at(Place),
         describe(Place),
         nl,
-        notice_objects_at(Place),
+        notice_objects_at(Place), nl,
+        notice_paths_from(Place),
         nl.
 
 
@@ -130,11 +131,27 @@ look :-
 
 notice_objects_at(Place) :-
         at(X, Place),
-        write('There is a '), write(X), write(' here.'), nl,
+        write('There is a '), ansi_format([fg(cyan)], X, []), write(' here.'), nl,
         fail.
 
 notice_objects_at(_).
 
+
+notice_paths_from(Place) :-
+    % ansi_format([fg('#CF97D7')], 'Possible paths:', []), nl,
+    write('Possible paths: '), nl,
+    search_for_paths(Place), nl.
+
+notice_paths_from(_).
+
+search_for_paths(Place) :-
+    path(Place, Direction, Location),
+    % ansi_format([fg(yellow)], Direction, []),
+    ansi_format([bold, fg(white)], Direction, []),
+    write(' '),
+    % write(Direction),
+    write(' '),
+    ansi_format([fg('#CF97D7')], Location, []), nl, fail.
 
 /* This rule tells how to die. */
 
@@ -189,15 +206,19 @@ use(key, door) :-
     assert(path(cell, n, corridor)),
     assert(path(corridor, s, cell)), !.
 
+use(fishing_rod, trash_pile) :-
+    usable(fishing_rod, trash_pile),
+    maybe -> write("hurray"); write("uch").
+
 use(_, _) :-
     write('Can''t use that here').
 
 /* Paths */
 path(corridor, n, abandoned_cell).
-path(abandoned, s, corridor).
+path(abandoned_cell, s, corridor).
 
 path(corridor, w, staircase).
-path(staircase, e, coridor).
+path(staircase, e, corridor).
 
 path(staircase, u, ground_floor).
 path(ground_floor, d, staircase).
@@ -208,8 +229,8 @@ path(kitchen, w, ground_floor).
 path(kitchen, n, streets).
 path(streets, s, kitchen).
 
-path(streets, w, garbage_dump).
-path(garbage_dump, e, streets).
+path(streets, w, junkyard).
+path(junkyard, e, streets).
 
 path(streets, e, outskirts).
 path(outskirts, w, streets).
@@ -240,14 +261,16 @@ at(key, guard).
 at(painting, cell).
 at(painting, corridor).
 
-at(fishbones, abandoned_cell).
-at(note, fishbones).
-at(schemat, fishbones).
+at(skeleton, abandoned_cell).
+% at(note, skeleton).
+% at(schemat, skeleton).
 
 at(energy_source, shady_dealer).
-at(lever, garbage_dump).
+at(lever, junkyard).
 at(rope, kitchen).
 
+at(trash_pile, junkyard).
+at(lever, trash_pile).
 
 /* Dialogues*/
 
@@ -291,6 +314,12 @@ say(_) :-
     write('It had no effect.').
 
 /* Item/Object descriptions */
+inspect(X) :-
+    i_am_at(Here),
+    \+ at(X, Here),
+    write('
+    Can''t inspect that
+    '), !.
 
 inspect(guard) :-
     write('
@@ -334,9 +363,21 @@ inspect(painting) :-
     but you''d have to get closer to see more details.
     '), nl, !.
 
-inspect(fishbones) :-
+inspect(skeleton) :-
     i_am_at(abandoned_cell),
-    write('cool fish'), nl, !.
+    assert(pickupable(note)),
+    assert(pickupable(schemat)),
+    assert(at(note, abandoned_cell)),
+    assert(at(schemat, abandoned_cell)),
+    write('
+    It''s a human skeleton.
+    It seems to be laying here for a while
+    It has rusty helmet that''s stuck to the body.
+    On closer inspection you see some kind of '),
+    ansi_format([fg(cyan)], 'schemat', []),
+    write(' and an old crumpled '),
+    ansi_format([fg(cyan)], 'note', []),
+    write(' in it''s stomach'), nl, !.
 
 /* Room descriptions*/
 
@@ -349,12 +390,16 @@ describe(cell) :-
 describe(corridor) :-
     write('
     The guard is firmly stuck in the narrow corridor.
-    There is a cell north and the prison extends further west.
+    There is an abandoned cell north and the prison extends further west.
     '), nl.
 
 describe(abandoned_cell) :-
     write('
-    There is a fish skeleton, somethings sticking out of its stomach.
+    The door to this cell are demolished as if something big crashed into them.
+    It explaines why it''s out of use and open.
+    There is a human '),
+    ansi_format([fg(magenta)], 'skeleton', []),
+    write(' near the wall, something''s sticking out of its stomach.
     '), nl.
 
 describe(staircase) :-
@@ -374,12 +419,15 @@ describe(elevator_room) :-
 
 describe(market) :-
     write('
-    markets description
+    You found yourself at a market.
+    There are many merchant''s booths filled with a variety of things that you''ve never seen before.
+    You see a mechanic vendor at the end of an alley he might have what you''re looking for.
     '), nl.
 
-describe(garbage_dump) :-
+describe(junkyard) :-
     write('
-    garbage dumps description
+    With a ginormous pile of rubbish,
+    you can see something''s shining on the very far tip of this mountain.
     '), nl.
 
 describe(kitchen) :-
