@@ -200,7 +200,7 @@ start :-
 
 intro :-
     write('
-    You wake up with the sun shining on your face.
+    You wake up with the sun shining on your face. Your cat is still sleeping, curled up in the blanket beside you.
     It''s time to get ready and go fishing.
     '), nl.
 
@@ -297,6 +297,7 @@ at(king, kings_chambers).
 /* Item locations */
 at(lake, lake).
 at(fishing_rod, home).
+at(cat, home).
 
 at(door, cell).
 at(key, guard).
@@ -326,6 +327,12 @@ at(trash_pile, junkyard).
 at(lever, trash_pile).
 
 /* Dialogues*/
+talk(cat) :-
+    can_talk(cat),
+    write('
+    "Meooow", it silently meows through sleep. Better not disturb it.'),
+    nl, !.
+
 talk(guard) :-
     can_talk(guard),
     pickupable(key),
@@ -380,6 +387,12 @@ inspect(X) :-
     write('
     Can''t inspect that.
     '), !.
+
+inspect(cat) :-
+    i_am_at(home),
+    write('
+    It''s an orange cat. It may be a dummy but you still love it.
+    '), nl, !.
 
 inspect(fishing_rod) :-
     i_am_at(home),
