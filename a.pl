@@ -8,7 +8,10 @@
     guard_irritation/1,
     pickupable/1,
     guard_not_alarmed/0,
-    wearing_costume/0.
+    wearing_costume/0,
+
+    bait_given/0,
+    talked_noticed/1.
 
 :-
     retractall(at(_, _)),
@@ -60,8 +63,9 @@ take(X) :-
         pickupable(X),
         at(X, Place),
         retract(at(X, Place)),
-        assert(holding(X)),
-        write('OK.'),
+        assert(holding(X)), nl,
+        write('You got a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
 /* Allows items like keys to be hidden inside other objects.
@@ -72,8 +76,9 @@ take(X) :-
         at(Container, Place),
         at(X, Container),
         retract(at(X, Container)),
-        assert(holding(X)),
-        write('OK.'),
+        assert(holding(X)), nl,
+        write('You got a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
 take(_) :-
@@ -88,12 +93,24 @@ drop(X) :-
         i_am_at(Place),
         retract(holding(X)),
         assert(at(X, Place)),
-        write('OK.'),
+        write('You dropped a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
 drop(_) :-
         write('You aren''t holding it!'),
         nl.
+
+/* Giving objects to NPC */
+
+give(Object, Person) :-
+    holding(Object),
+    at(Person, Place),
+    i_am_at(Place),
+    retract(holding(Object)),
+    assert(bait_given),
+    ansi_format([bold, fg(cyan)], Object, []),
+    write(' given.'), !, nl.
 
 inventory :-
     holding(X),
@@ -232,11 +249,13 @@ use(costume, _) :-
 
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
-    maybe -> write("hurray"); write("uch").
-
-use(fishing_rod, trash_pile) :-
-    usable(fishing_rod, trash_pile),
-    maybe -> write("hurray"); write("uch").
+    talked_noticed(lever),
+    maybe -> write('You go it down.'),assert(at(lever, junkyard)), assert(pickupable(lever)), take(lever);
+    \+talked_noticed(lever),
+    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
+    assert(talked_noticed(lever));
+    write('try again'),
+    nl, !.
 
 use(_, _) :-
     write('Can''t use that here').
@@ -344,6 +363,31 @@ talk(guard) :-
     Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
     '), nl, !.
 
+talk(shady_dealer).
+
+
+talk(mechanic) :-
+    talked_noticed(mechanic),
+    bait_given,
+    write('wowa'),
+    assert(at(energy_source, mechanic)),
+    assert(pickupable(energy_source)),
+    take(energy_source), nl, !.
+
+talk(mechanic):-
+    talked_noticed(mechanic),
+    write('lame'), nl, !.
+
+talk(mechanic) :-
+    write('Give me strawberry bait and i''ll see what i can do'),
+    assert(talked_noticed(mechanic)),
+    nl, !.
+
+
+talk(fancy_jeweler) :-
+    write('
+    You can''t afford anything in this shop. Get out. >:(').
+
 talk(_) :-
     write('Can''t talk right now').
 
@@ -356,6 +400,9 @@ say(shark) :-
     The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
+
+say(energy_source).
+say(cake).
 
 say(_) :-
     write('It had no effect.').
@@ -437,6 +484,7 @@ inspect(chest) :-
     '), nl, !.
 
 inspect(cabinet) :-
+    assert(pickupable(bait)),
     write('
     The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
     '), nl, !.
@@ -454,6 +502,48 @@ inspect(shelves) :-
 inspect(toolbox) :-
     write('
     Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
+    '), nl, !.
+
+inspect(mechanic) :-
+    write('
+    Really strong fish.
+    As you look closer you notice his muscles moving under his skin with every subtle move.
+    He has tools sticking out of his belt.
+    ').
+
+inspect(fancy_jeweler) :-
+    write('
+    Very shiny fish.
+    He constantly eyes you up and down as if you''re here to steal his goods.
+    He looks very pretentious with some gold scales implants and ton of jewelery on himself.
+    '), nl.
+
+inspect(shady_dealer) :-
+    write('
+    Looking at this fish gives you feeling of uneasiness.
+    She has wide uncanny smile and smears of what seems to be cake on her face.
+    You begin to wonder if the food is human''s or from human.
+    '), nl.
+
+inspect(rope) :-
+    write('
+    Long sturdy rope, perfect for lifting heavy machinery.
+    '), nl, !.
+
+inspect(lever) :-
+    holding(lever),
+    write('
+    Comically large lever, no wonder it was so hard to get it down
+    '), nl, !.
+
+inspect(lever) :-
+    write('
+    Shiny lever, it seams really big
+    '), nl, !.
+
+inspect(energy_source) :-
+    write('
+    Old acumulator, no one here uses them anymore it''s a relic of the past perfect for ancient elevator
     '), nl, !.
 
 /* Room descriptions*/
@@ -508,13 +598,19 @@ describe(market) :-
     You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
     You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
-    Along the road you see fancy jewelery shop and a supermarket with signboard that says'),
-    ansi_format([bold, fg(magenta)], 'human food', []),
+    Along the road you see fancy jewelery shop and a supermarket with signboard that says '),
+    ansi_format([bold, fg(red)], 'human food', []),
     write('. '), nl.
 
-describe(mechanic_shop).
-describe(human_food_shop).
-describe(jewelery_shop).
+describe(mechanic_shop):-
+    write('Mechanic shop'), nl.
+
+describe(human_food_shop):-
+    write('Human food shop'), nl.
+
+describe(jewelery_shop):-
+    write('Jewelery shop'), nl.
+
 
 describe(junkyard) :-
     write('
