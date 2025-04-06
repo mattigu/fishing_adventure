@@ -15,6 +15,20 @@
     retractall(i_am_at(_)),
     retractall(alive(_)).
 
+/* equipment */
+equipment :-
+    write("As you search through your pockets you find: "), nl,
+    list_inventory, nl.
+
+equipment :-
+        write('Your pockets are empty.'), nl.
+
+list_inventory :-
+    holding(Item),
+    write('- '), write(Item), write(' '), nl,
+    fail.
+
+list_inventory.
 
 /* Increment guard irriation meter*/
 guard_irritation(0).
@@ -177,17 +191,18 @@ instructions :-
         nl,
         write('Enter commands using standard Prolog syntax.'), nl,
         write('Available commands are:'), nl,
-        write('start.             -- to start the game.'), nl,
-        write('n.  s.  e.  w.     -- to go in that direction.'), nl,
-        write('take(Object).      -- to pick up an object.'), nl,
-        write('drop(Object).      -- to put down an object.'), nl,
-        write('look.              -- to look around you again.'), nl,
-        write('talk(Who).         -- talk to someone'), nl,
-        write('say(What)          -- say something'), nl,
-        write('inspect(What).     -- get a closer description'), nl,
-        write('use(What, On what) -- use item on something'), nl,
-        write('instructions.      -- to see this message again.'), nl,
-        write('halt.              -- to end the game and quit.'), nl,
+        write('start.                   -- to start the game.'), nl,
+        write('n.  s.  e.  w. u. d.     -- to go in that direction.'), nl,
+        write('take(Object).            -- to pick up an object.'), nl,
+        write('drop(Object).            -- to put down an object.'), nl,
+        write('look.                    -- to look around you again.'), nl,
+        write('talk(Who).               -- talk to someone'), nl,
+        write('say(What)                -- say something'), nl,
+        write('inspect(What).           -- get a closer description'), nl,
+        write('use(What, On what)       -- use item on something'), nl,
+        write('instructions.            -- to see this message again.'), nl,
+        write('equipment.               -- to list all items that you are holding '), nl,
+        write('halt.              -     - to end the game and quit.'), nl,
         nl.
 
 
@@ -242,11 +257,29 @@ path(kitchen, w, ground_floor).
 path(kitchen, n, streets).
 path(streets, s, kitchen).
 
+    /* streets locations */
+
 path(streets, w, junkyard).
 path(junkyard, e, streets).
 
+path(streets, n, market).
+path(market, s, streets).
+
 path(streets, e, outskirts).
 path(outskirts, w, streets).
+
+    /* market locations */
+
+path(market, n, mechanic_shop).
+path(mechanic_shop, s, market).
+
+path(market, w, human_food_shop).
+path(human_food_shop, e, market).
+
+path(market, e, jewelery_shop).
+path(jewelery_shop, w, market).
+
+    /* path to exit */
 
 path(outskirts, n, elevator_room).
 path(elevator_room, s, outskirts).
@@ -266,7 +299,10 @@ pickupable(costume).
 /* Npc locations */
 at(guard, cell).
 
-at(shady_dealer, market).
+at(mechanic, mechanic_shop).
+at(fancy_jeweler, jewelery_shop).
+at(shady_dealer, human_food_shop).
+
 at(king, kings_chambers).
 
 /* Item locations */
@@ -281,8 +317,6 @@ at(costume, chest).
 at(fishing_rod, chest).
 
 at(skeleton, abandoned_cell).
-% at(note, skeleton).
-% at(schemat, skeleton).
 
 at(cabinet, kitchen).
 at(bait, cabinet).
@@ -292,7 +326,7 @@ at(toolbox, kitchen).
 at(rope, toolbox).
 
 
-at(energy_source, shady_dealer).
+at(energy_source, mechanic).
 at(lever, junkyard).
 at(rope, kitchen).
 
@@ -309,22 +343,6 @@ talk(guard) :-
     write('
     Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
     '), nl, !.
-
-% I will use this mechanic later, this solution seems better now tho.
-% talk(guard) :-
-%     can_talk(guard),
-%     guard_irritation(N),
-%     N = 1,
-%     increment(N),
-%     write('Talk to me again and you''re fin-ished'), nl, !.
-
-% talk(guard) :-
-%     can_talk(guard),
-%     guard_irritation(N),
-%     N > 1,
-%     increment(N),
-%     write('I said, DON''T TALK TO ME'), nl, !.
-
 
 talk(_) :-
     write('Can''t talk right now').
@@ -347,7 +365,7 @@ say(_) :-
 /* Makes specifying location not required in every inspect.*/
 inspect(X) :-
     i_am_at(Here),
-    \+ at(X, Here),
+    \+ (at(X, Here); holding(X)),
     write('
     Can''t inspect that.
     '), !.
@@ -408,6 +426,9 @@ inspect(skeleton) :-
     write(' and an old crumpled '),
     ansi_format([fg(cyan)], 'note', []),
     write(' in it''s stomach'), nl, !.
+
+inspect(schemat).
+inspect(note).
 
 inspect(chest) :-
     write('
@@ -486,13 +507,20 @@ describe(market) :-
     write('
     You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
-    You see a mechanic vendor at the end of an alley he might have what you''ve been looking for.
-    '), nl.
+    You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
+    Along the road you see fancy jewelery shop and a supermarket with signboard that says'),
+    ansi_format([bold, fg(magenta)], 'human food', []),
+    write('. '), nl.
+
+describe(mechanic_shop).
+describe(human_food_shop).
+describe(jewelery_shop).
 
 describe(junkyard) :-
     write('
-    With a ginormous pile of rubbish,
-    you can see something''s shining on the very far tip of this mountain.
+    With a ginormous '),
+    ansi_format([fg(magenta)], 'pile of rubbish', []),
+    write(' you can see something''s shining on the very far tip of this mountain.
     '), nl.
 
 describe(elevator) :-
