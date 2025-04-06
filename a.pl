@@ -178,7 +178,7 @@ instructions :-
         write('Enter commands using standard Prolog syntax.'), nl,
         write('Available commands are:'), nl,
         write('start.             -- to start the game.'), nl,
-        write('n.  s.  e.  w.     -- to go in that direction.'), nl,
+        write('n. s. e. w. d. u.  -- to go in that direction.'), nl,
         write('take(Object).      -- to pick up an object.'), nl,
         write('drop(Object).      -- to put down an object.'), nl,
         write('look.              -- to look around you again.'), nl,
@@ -195,12 +195,34 @@ instructions :-
 
 start :-
         instructions,
+        intro,
         look.
 
+intro :-
+    write('
+    You wake up with the sun shining on your face.
+    It''s time to get ready and go fishing.
+    '), nl.
+
 /* Start location */
-i_am_at(cell).
+i_am_at(home).
 
 /* Usable items*/
+use(fishing_rod, lake) :-
+    usable(fishing_rod, lake),
+    write('
+    It''s a good day. You pull fish after fish with no sign of stopping.
+    After a few hours you cast your fishing rod one last time.
+
+    A fish catches instantly but something is wrong. The fish is extremely strong. You fight for several minutes,
+    but refusing to let go, you get pulled inside the water.
+    '),
+    retract(holding(fishing_rod)),
+    write('
+    You wake up on the floor in a prison. "You''ll stay here until the king has time to deal with your execution" says the guard.
+    This is ridiculous how is a fish talking to you? You need to get out of here.
+    '),
+    assert(path(lake, d, cell)), go(d), retract(path(lake, d, cell)), !.
 
 use(key, door) :-
     usable(key, door),
@@ -227,6 +249,9 @@ use(_, _) :-
     write('Can''t use that here').
 
 /* Paths */
+path(home, n, lake).
+path(lake, s, home).
+
 path(corridor, n, abandoned_cell).
 path(abandoned_cell, s, corridor).
 
@@ -270,6 +295,8 @@ at(shady_dealer, market).
 at(king, kings_chambers).
 
 /* Item locations */
+at(lake, lake).
+at(fishing_rod, home).
 
 at(door, cell).
 at(key, guard).
@@ -294,18 +321,20 @@ at(rope, toolbox).
 
 at(energy_source, shady_dealer).
 at(lever, junkyard).
-at(rope, kitchen).
 
 at(trash_pile, junkyard).
 at(lever, trash_pile).
 
 /* Dialogues*/
+talk(guard) :-
+    can_talk(guard),
+    pickupable(key),
+    write('
+    YOU WILL NOT GET AWAY WITH THIS, HUMAN.
+    '), nl, !.
 
 talk(guard) :-
     can_talk(guard),
-    guard_irritation(N),
-    N = 0,
-    increment(N),
     write('
     Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
     '), nl, !.
@@ -351,6 +380,17 @@ inspect(X) :-
     write('
     Can''t inspect that.
     '), !.
+
+inspect(fishing_rod) :-
+    i_am_at(home),
+    write('
+    Your trusty fishing rod. You''ll need it today.
+    '), nl, !.
+
+inspect(fishing_rod) :-
+    write('
+    You thought it was gone forever. It''s still as good as new.
+    '), nl, !.
 
 inspect(guard) :-
     write('
@@ -427,7 +467,7 @@ inspect(tables) :-
 
 inspect(shelves) :-
     write('
-    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the pond a few years ago.
+    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the lake a few years ago.
     '), nl, !.
 
 inspect(toolbox) :-
@@ -436,6 +476,17 @@ inspect(toolbox) :-
     '), nl, !.
 
 /* Room descriptions*/
+describe(home) :-
+    write('
+    Your cosy home. It''s warm inside, you wish you could stay here longer, but you need to get going soon.
+    Outside you see the sun rising over the lake.
+    '), nl.
+
+describe(lake) :-
+    write('
+    The lake is peaceful at this hour. You hear a faint sound of the waves crashing and birds chirping.
+    and the water is crystal clear.
+    '), nl.
 
 describe(cell) :-
     write('
@@ -452,10 +503,10 @@ describe(corridor) :-
 describe(abandoned_cell) :-
     write('
     The door to this cell are demolished as if something big crashed into them.
-    It explaines why it''s out of use and open.
+    It explains why it''s out of use and open.
     There is a human '),
     ansi_format([fg(magenta)], 'skeleton', []),
-    write(' near the wall, something''s sticking out of its stomach.
+    write(' near the wall, something''s sticking out of it''s stomach.
     '), nl.
 
 describe(staircase) :-
