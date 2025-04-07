@@ -8,13 +8,32 @@
     guard_irritation/1,
     pickupable/1,
     guard_not_alarmed/0,
-    wearing_costume/0.
+    wearing_costume/0,
 
+    given/2,
+    talked_noticed/1.
 :-
     retractall(at(_, _)),
     retractall(i_am_at(_)),
     retractall(alive(_)).
 
+/* equipment */
+equipment :-
+    write("As you search through your pockets you find: "), nl,
+    list_inventory, nl.
+
+equipment :-
+        write('Your pockets are empty.'), nl.
+
+list_inventory :-
+    holding(Item),
+    write('- '),
+    ansi_format([bold, fg(cyan)], Item, []),
+    % write(Item),
+    write(' '), nl,
+    fail.
+
+list_inventory.
 
 /* Increment guard irriation meter*/
 guard_irritation(0).
@@ -46,8 +65,9 @@ take(X) :-
         pickupable(X),
         at(X, Place),
         retract(at(X, Place)),
-        assert(holding(X)),
-        write('OK.'),
+        assert(holding(X)), nl,
+        write('You got a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
 /* Allows items like keys to be hidden inside other objects.
@@ -58,9 +78,16 @@ take(X) :-
         at(Container, Place),
         at(X, Container),
         retract(at(X, Container)),
-        assert(holding(X)),
-        write('OK.'),
+        assert(holding(X)), nl,
+        write('You got a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
+
+take(lever) :-
+    \+ pickupable(lever),
+    write('
+    It''s too high up, you must use some tools to get it down.
+    '), nl, !.
 
 take(_) :-
         write('I can''t pick that up.'),
@@ -74,12 +101,24 @@ drop(X) :-
         i_am_at(Place),
         retract(holding(X)),
         assert(at(X, Place)),
-        write('OK.'),
+        write('You dropped a '),
+        ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
 drop(_) :-
         write('You aren''t holding it!'),
         nl.
+
+/* Giving objects to NPC */
+
+give(Object, Person) :-
+    holding(Object),
+    at(Person, Place),
+    i_am_at(Place),
+    retract(holding(Object)),
+    assert(given(Object, Person)),
+    ansi_format([bold, fg(cyan)], Object, []),
+    write(' given'), !, nl.
 
 inventory :-
     holding(X),
@@ -177,17 +216,19 @@ instructions :-
         nl,
         write('Enter commands using standard Prolog syntax.'), nl,
         write('Available commands are:'), nl,
-        write('start.             -- to start the game.'), nl,
-        write('n. s. e. w. d. u.  -- to go in that direction.'), nl,
-        write('take(Object).      -- to pick up an object.'), nl,
-        write('drop(Object).      -- to put down an object.'), nl,
-        write('look.              -- to look around you again.'), nl,
-        write('talk(Who).         -- talk to someone'), nl,
-        write('say(What)          -- say something'), nl,
-        write('inspect(What).     -- get a closer description'), nl,
-        write('use(What, On what) -- use item on something'), nl,
-        write('instructions.      -- to see this message again.'), nl,
-        write('halt.              -- to end the game and quit.'), nl,
+        write('start.                   -- to start the game.'), nl,
+        write('n.  s.  e.  w. u. d.     -- to go in that direction.'), nl,
+        write('take(Object).            -- to pick up an object.'), nl,
+        write('drop(Object).            -- to put down an object.'), nl,
+        write('look.                    -- to look around you again.'), nl,
+        write('talk(Who).               -- talk to someone'), nl,
+        write('say(What)                -- say something'), nl,
+        write('inspect(What).           -- get a closer description'), nl,
+        write('use(What, On what)       -- use item on something'), nl,
+        write('instructions.            -- to see this message again.'), nl,
+        write('equipment.               -- to list all items that you are holding '), nl,
+        write('give(What, To whom)      -- to give an item to a person '), nl,
+        write('halt.                    -- to end the game and quit.'), nl,
         nl.
 
 
@@ -239,11 +280,13 @@ use(costume, _) :-
 
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
-    maybe -> write("hurray"); write("uch").
-
-use(fishing_rod, trash_pile) :-
-    usable(fishing_rod, trash_pile),
-    maybe -> write("hurray"); write("uch").
+    talked_noticed(lever),
+    maybe -> write('You go it down.'),assert(at(lever, junkyard)), assert(pickupable(lever)), take(lever);
+    \+talked_noticed(lever),
+    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
+    assert(talked_noticed(lever));
+    write('try again'),
+    nl, !.
 
 use(_, _) :-
     write('Can''t use that here').
@@ -267,11 +310,29 @@ path(kitchen, w, ground_floor).
 path(kitchen, n, streets).
 path(streets, s, kitchen).
 
+    /* streets locations */
+
 path(streets, w, junkyard).
 path(junkyard, e, streets).
 
+path(streets, n, market).
+path(market, s, streets).
+
 path(streets, e, outskirts).
 path(outskirts, w, streets).
+
+    /* market locations */
+
+path(market, n, mechanic_shop).
+path(mechanic_shop, s, market).
+
+path(market, w, human_food_shop).
+path(human_food_shop, e, market).
+
+path(market, e, jewelery_shop).
+path(jewelery_shop, w, market).
+
+    /* path to exit */
 
 path(outskirts, n, elevator_room).
 path(elevator_room, s, outskirts).
@@ -291,7 +352,10 @@ pickupable(costume).
 /* Npc locations */
 at(guard, cell).
 
-at(shady_dealer, market).
+at(mechanic, mechanic_shop).
+at(fancy_jeweler, jewelery_shop).
+at(shady_dealer, human_food_shop).
+
 at(king, kings_chambers).
 
 /* Item locations */
@@ -309,8 +373,6 @@ at(costume, chest).
 at(fishing_rod, chest).
 
 at(skeleton, abandoned_cell).
-% at(note, skeleton).
-% at(schemat, skeleton).
 
 at(cabinet, kitchen).
 at(bait, cabinet).
@@ -320,7 +382,7 @@ at(toolbox, kitchen).
 at(rope, toolbox).
 
 
-at(energy_source, shady_dealer).
+at(energy_source, mechanic).
 at(lever, junkyard).
 
 at(trash_pile, junkyard).
@@ -346,21 +408,50 @@ talk(guard) :-
     Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
     '), nl, !.
 
-% I will use this mechanic later, this solution seems better now tho.
-% talk(guard) :-
-%     can_talk(guard),
-%     guard_irritation(N),
-%     N = 1,
-%     increment(N),
-%     write('Talk to me again and you''re fin-ished'), nl, !.
+talk(shady_dealer) :-
+    \+ talked_noticed(shady_dealer),
+    write('
+    Hello my dear, /looks at you as if she new your true identity/ would you like some cake?'),
+    assert(talked_noticed(shady_dealer)), nl, !.
 
-% talk(guard) :-
-%     can_talk(guard),
-%     guard_irritation(N),
-%     N > 1,
-%     increment(N),
-%     write('I said, DON''T TALK TO ME'), nl, !.
+ talk(mechanic) :-
+     talked_noticed(mechanic),
+     given(bait, mechanic),
+     write('
+Thank you.
+Here''s your energy source, good to see young people still interacting with old technology.'),
+     assert(at(energy_source, mechanic)),
+     assert(pickupable(energy_source)),
+     take(energy_source), nl, !.
 
+talk(mechanic):-
+    talked_noticed(mechanic),
+    write('Give me strawberry bait and i''ll see what i can do.'), nl, !.
+
+talk(mechanic) :-
+    holding(note),
+    write('
+You ask seller about some energy source needed to power old machinery,
+You show him a serial number scribbled on an old note with hope that he''ll recognize it.'),
+    write('
+Oh you''re looking for an energy source?
+Give me strawberry bait and i''ll see what i can do.
+'),
+    assert(talked_noticed(mechanic));
+    write('
+You ask seller about some energy source needed to power old machinery,
+You wish you''d had this old note with serial number of needed battery.
+'),
+    write('
+Oh you''re looking for an energy source?
+Give me strawberry bait and i''ll see what i can do.
+'),
+    assert(talked_noticed(mechanic));
+    nl, !.
+
+talk(fancy_jeweler) :-
+    write('
+    You can''t afford anything in this shop. Get out. >:('), nl, !.
 
 talk(_) :-
     write('Can''t talk right now').
@@ -375,6 +466,25 @@ say(shark) :-
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
 
+say(yes) :-
+    i_am_at(human_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    "Yes" you say with a bit shaky voice
+    "enjoy your cake >:)" responds weird shopkeeper then gives you cake'),
+    assert(at(cake, shady_dealer)),
+    assert(pickupable(cake)),
+    take(cake), nl, !.
+
+say(no) :-
+    i_am_at(human_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    "No" you say with firm voice
+    "It''s a shame that you don''t want my cake" responds weird shopkeeper
+    "If you''ll ever change your mind you know where to find me" adds after a little break
+    '), nl, !.
+
 say(_) :-
     write('It had no effect.').
 
@@ -383,7 +493,7 @@ say(_) :-
 /* Makes specifying location not required in every inspect.*/
 inspect(X) :-
     i_am_at(Here),
-    \+ at(X, Here),
+    \+ (at(X, Here); holding(X)),
     write('
     Can''t inspect that.
     '), !.
@@ -455,12 +565,32 @@ inspect(skeleton) :-
     write('
     It''s a human skeleton.
     It seems to be laying here for a while
-    It has rusty helmet that''s stuck to the body.
+    It has rusty helmet that''s stuck to its head.
     On closer inspection you see some kind of '),
     ansi_format([fg(cyan)], 'schemat', []),
     write(' and an old crumpled '),
     ansi_format([fg(cyan)], 'note', []),
-    write(' in it''s stomach'), nl, !.
+    write(' stuck in it''s stomach'), nl, !.
+
+inspect(schemat) :-
+    write('
+    It''s a schemat of an ancient elevator that leads to the surface.
+    There are some parts marked with red circles, maybe a note can explain what they mean.'), nl, !.
+
+inspect(note) :-
+    write('
+    I cannot escape them they''ll catch me soon, to whoever find this notes
+    here are parts needed to fix the elevator:
+        - rope
+        - energy source
+        - lever
+    Maybe you''ll have more luck than i did.
+        '), nl, !.
+
+inspect(cake) :-
+    write('
+    The cake is a lie.
+    '), nl, !.
 
 inspect(chest) :-
     write('
@@ -469,6 +599,7 @@ inspect(chest) :-
     '), nl, !.
 
 inspect(cabinet) :-
+    assert(pickupable(bait)),
     write('
     The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
     '), nl, !.
@@ -487,6 +618,53 @@ inspect(toolbox) :-
     write('
     Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
     '), nl, !.
+
+inspect(mechanic) :-
+    write('
+    Really strong fish.
+    As you look closer you notice his muscles moving under his skin with every subtle move.
+    He has tools sticking out of his belt.
+    ').
+
+inspect(fancy_jeweler) :-
+    write('
+    Very shiny fish.
+    He constantly eyes you up and down as if you''re here to steal his goods.
+    He looks very pretentious with some gold scales implants and ton of jewelery on himself.
+    '), nl.
+
+inspect(shady_dealer) :-
+    write('
+    Looking at this fish gives you feeling of uneasiness.
+    She has wide uncanny smile and smears of what seems to be cake on her face.
+    You begin to wonder if the food is human''s or from human.
+    '), nl.
+
+inspect(rope) :-
+    write('
+    Long sturdy rope, perfect for lifting heavy machinery.
+    '), nl, !.
+
+inspect(lever) :-
+    holding(lever),
+    write('
+    Comically large lever, no wonder it was so hard to get it down
+    '), nl, !.
+
+inspect(lever) :-
+    write('
+    Shiny lever, it seams really big
+    '), nl, !.
+
+inspect(energy_source) :-
+    write('
+    Old acumulator, no one here uses them anymore it''s a relic of the past perfect for ancient elevator
+    '), nl, !.
+
+inspect(trash_pile) :-
+    write('
+    Really big pile of trash, bigger that you''ve ever seen.
+    You start to wonder how much of water pollution is really human''s dooing, and how much is caused by its rightful inhabitants'), nl, !.
 
 /* Room descriptions*/
 describe(home) :-
@@ -550,13 +728,26 @@ describe(market) :-
     write('
     You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
-    You see a mechanic vendor at the end of an alley he might have what you''ve been looking for.
-    '), nl.
+    You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
+    Along the road you see fancy jewelery shop and a supermarket with signboard that says '),
+    ansi_format([bold, fg(red)], 'human food', []),
+    write('. '), nl.
+
+describe(mechanic_shop):-
+    write('Mechanic shop'), nl.
+
+describe(human_food_shop):-
+    write('Human food shop'), nl.
+
+describe(jewelery_shop):-
+    write('Jewelery shop'), nl.
+
 
 describe(junkyard) :-
     write('
-    With a ginormous pile of rubbish,
-    you can see something''s shining on the very far tip of this mountain.
+    With a ginormous '),
+    ansi_format([fg(magenta)], 'pile of rubbish', []),
+    write(' you can see something''s shining on the very far tip of this mountain.
     '), nl.
 
 describe(elevator) :-
