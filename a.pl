@@ -11,10 +11,7 @@
     wearing_costume/0,
 
     given/2,
-    talked_noticed/1,
-
-    agreed/0.
-
+    talked_noticed/1.
 :-
     retractall(at(_, _)),
     retractall(i_am_at(_)),
@@ -375,36 +372,39 @@ talk(shady_dealer) :-
     Hello my dear, /looks at you as if she new your true identity/ would you like some cake?'),
     assert(talked_noticed(shady_dealer)), nl, !.
 
-talk(shady_dealer) :-
-    agreed,
-    write('
-enjoy your cake >:)'),
-    assert(at(cake, shady_dealer)),
-    assert(pickupable(cake)),
-    take(cake), nl, !.
-
-talk(shady_dealer) :-
-    write('
-    It''s a shame that you don''t want my cake
-    '), nl, !.
-
  talk(mechanic) :-
      talked_noticed(mechanic),
      given(bait, mechanic),
      write('
- Thank you.
- Here''s your energy source good to see young people still interacting with old technology.'),
+Thank you.
+Here''s your energy source, good to see young people still interacting with old technology.'),
      assert(at(energy_source, mechanic)),
      assert(pickupable(energy_source)),
      take(energy_source), nl, !.
 
 talk(mechanic):-
     talked_noticed(mechanic),
-    write('lame'), nl, !.
+    write('Give me strawberry bait and i''ll see what i can do.'), nl, !.
 
 talk(mechanic) :-
-    write('Give me strawberry bait and i''ll see what i can do'),
-    assert(talked_noticed(mechanic)),
+    holding(note),
+    write('
+You ask seller about some energy source needed to power old machinery,
+You show him a serial number scribbled on an old note with hope that he''ll recognize it.'),
+    write('
+Oh you''re looking for an energy source?
+Give me strawberry bait and i''ll see what i can do.
+'),
+    assert(talked_noticed(mechanic));
+    write('
+You ask seller about some energy source needed to power old machinery,
+You wish you''d had this old note with serial number of needed battery.
+'),
+    write('
+Oh you''re looking for an energy source?
+Give me strawberry bait and i''ll see what i can do.
+'),
+    assert(talked_noticed(mechanic));
     nl, !.
 
 talk(fancy_jeweler) :-
@@ -424,32 +424,24 @@ say(shark) :-
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
 
-say(energy_source).
-say(cake).
-
 say(yes) :-
     i_am_at(human_food_shop),
     talked_noticed(shady_dealer),
     write('
-    Yes'),
-    assert(agreed), nl, !.
+    "Yes" you say with a bit shaky voice
+    "enjoy your cake >:)" responds weird shopkeeper then gives you cake'),
+    assert(at(cake, shady_dealer)),
+    assert(pickupable(cake)),
+    take(cake), nl, !.
 
 say(no) :-
     i_am_at(human_food_shop),
     talked_noticed(shady_dealer),
     write('
-    No'), nl, !.
-
-say(energy_source) :-
-    i_am_at(mechanic_shop),
-    talked_noticed(mechanic),
-    holding(note),
-    write('
-You ask seller about some energy source needed to power old machinery,
-You show him a serial number scribbled on an old note with hope that he''ll recognize it.');
-    write('
-You ask seller about some energy source needed to power old machinery,
-You wish you''d had this old note with serial number of needed battery.'), nl, !.
+    "No" you say with firm voice
+    "It''s a shame that you don''t want my cake" responds weird shopkeeper
+    "If you''ll ever change your mind you know where to find me" adds after a little break
+    '), nl, !.
 
 say(_) :-
     write('It had no effect.').
