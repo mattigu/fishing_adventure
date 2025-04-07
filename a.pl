@@ -246,11 +246,7 @@ intro :-
     '), nl.
 
 /* Start location */
-i_am_at(streets).
-holding(bait).
-holding(fishing_rod).
-holding(note).
-holding(schema).
+i_am_at(home).
 
 /* Usable items*/
 use(fishing_rod, lake) :-
