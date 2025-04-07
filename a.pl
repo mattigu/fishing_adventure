@@ -83,6 +83,12 @@ take(X) :-
         ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
+take(lever) :-
+    \+ pickupable(lever),
+    write('
+    It''s too high up, you must use some tools to get it down.
+    '), nl, !.
+
 take(_) :-
         write('I can''t pick that up.'),
         nl.
@@ -506,15 +512,27 @@ inspect(skeleton) :-
     write('
     It''s a human skeleton.
     It seems to be laying here for a while
-    It has rusty helmet that''s stuck to the body.
+    It has rusty helmet that''s stuck to its head.
     On closer inspection you see some kind of '),
     ansi_format([fg(cyan)], 'schemat', []),
     write(' and an old crumpled '),
     ansi_format([fg(cyan)], 'note', []),
-    write(' in it''s stomach'), nl, !.
+    write(' stuck in it''s stomach'), nl, !.
 
-inspect(schemat).
-inspect(note).
+inspect(schemat) :-
+    write('
+    It''s a schemat of an ancient elevator that leads to the surface.
+    There are some parts marked with red circles, maybe a note can explain what they mean.'), nl, !.
+
+inspect(note) :-
+    write('
+    I cannot escape them they''ll catch me soon, to whoever find this notes
+    here are parts needed to fix the elevator:
+        - rope
+        - energy source
+        - lever
+    Maybe you''ll have more luck than i did.
+        '), nl, !.
 
 inspect(cake) :-
     write('
@@ -589,6 +607,11 @@ inspect(energy_source) :-
     write('
     Old acumulator, no one here uses them anymore it''s a relic of the past perfect for ancient elevator
     '), nl, !.
+
+inspect(trash_pile) :-
+    write('
+    Really big pile of trash, bigger that you''ve ever seen.
+    You start to wonder how much of water pollution is really human''s dooing, and how much is caused by its rightful inhabitants'), nl, !.
 
 /* Room descriptions*/
 
