@@ -633,17 +633,24 @@ describe(junkyard) :-
 
 describe(elevator) :-
     write('
-    elevators description
+    You come closer to check out the out of place elevator, it has seen better days, that''s for sure. 
+    You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?
+    Then it strikes you, sneaking about through the kingdom gained you some precious information. 
+    You recognize the elevator as ancient means of transportation that leads to the surface!
+    Upon closer examination you notice that mainly the energy source, the lever and the rope are missing.
+    Maybe there actually is a way to fix this thing?
     '), nl.
 
 describe(outskirts) :-
     write('
-    outskirts description
+    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hsan''t walked these roads for years. 
+    In the distance you notice a small cottage that stands out in the middle of the nothingness.
     '), nl.
 
 describe(elevator_room) :-
     write('
-    Elevator rooms description
+    You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.
+    You''re ready to turn back, but something catches your eye ... an elevator? 
     '), nl.
 
 describe(kings_chambers) :-
@@ -694,6 +701,6 @@ normalize_input(Raw, Lower) :-
 
 fail_quiz :-
     nl,
-    write('The court gasps. Neptalos slams his trident. "Wrong."'), nl,
+    write('The court gasps. The King slams his trident. "Wrong."'), nl,
     write('The waters churn and drag you into the deep...'), nl,
     abort.
