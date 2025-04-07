@@ -86,7 +86,7 @@ take(X) :-
 take(lever) :-
     \+ pickupable(lever),
     write('
-    It''s too high up, you must use some tools to get it down.
+    You can''t reach it. There has to be a way to get it down.
     '), nl, !.
 
 take(_) :-
@@ -246,7 +246,11 @@ intro :-
     '), nl.
 
 /* Start location */
-i_am_at(home).
+i_am_at(streets).
+holding(bait).
+holding(fishing_rod).
+holding(note).
+holding(schema).
 
 /* Usable items*/
 use(fishing_rod, lake) :-
@@ -263,7 +267,7 @@ use(fishing_rod, lake) :-
     You wake up on the floor in a prison. "You''ll stay here until the king has time to deal with your execution" says the guard.
     This is ridiculous how is a fish talking to you? You need to get out of here.
     '),
-    assert(path(lake, d, cell)), go(d), retract(path(lake, d, cell)), !.
+    retract(i_am_at(lake)), assert(i_am_at(cell)), !.
 
 use(key, door) :-
     usable(key, door),
@@ -281,11 +285,11 @@ use(costume, _) :-
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
-    maybe -> write('You go it down.'),assert(at(lever, junkyard)), assert(pickupable(lever)), take(lever);
+    \+ holding(lever)
+    maybe -> write('The hook perfectly wraps around.'), assert(pickupable(lever)), take(lever), !;
     \+talked_noticed(lever),
     write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
-    assert(talked_noticed(lever));
-    write('try again'),
+    assert(talked_noticed(lever)),
     nl, !.
 
 use(_, _) :-
@@ -345,12 +349,15 @@ path(elevator, u, outside).
 /* Pickupables*/
 pickupable(fishing_rod).
 pickupable(costume).
+pickupable(bait).
+pickupable(rope).
 % rope
 % energy source
 % lever
 
 /* Npc locations */
 at(guard, cell).
+at(guard, corridor).
 
 at(mechanic, mechanic_shop).
 at(fancy_jeweler, jewelery_shop).
@@ -411,18 +418,18 @@ talk(guard) :-
 talk(shady_dealer) :-
     \+ talked_noticed(shady_dealer),
     write('
-    Hello my dear, /looks at you as if she new your true identity/ would you like some cake?'),
+    Hello my dear, /looks at you as if she knew your true identity/ would you like some cake?'),
     assert(talked_noticed(shady_dealer)), nl, !.
 
  talk(mechanic) :-
-     talked_noticed(mechanic),
-     given(bait, mechanic),
-     write('
-Thank you.
-Here''s your energy source, good to see young people still interacting with old technology.'),
-     assert(at(energy_source, mechanic)),
-     assert(pickupable(energy_source)),
-     take(energy_source), nl, !.
+    talked_noticed(mechanic),
+    given(bait, mechanic),
+    write('
+    Thank you.
+    Here''s your energy source, good to see young people still interacting with old technology.'),
+    assert(at(energy_source, mechanic)),
+    assert(pickupable(energy_source)),
+    take(energy_source), nl, !.
 
 talk(mechanic):-
     talked_noticed(mechanic),
@@ -431,21 +438,21 @@ talk(mechanic):-
 talk(mechanic) :-
     holding(note),
     write('
-You ask seller about some energy source needed to power old machinery,
-You show him a serial number scribbled on an old note with hope that he''ll recognize it.'),
+    You ask seller about some energy source needed to power old machinery,
+    You show him a serial number scribbled on an old note with hope that he''ll recognize it.'),
     write('
-Oh you''re looking for an energy source?
-Give me strawberry bait and i''ll see what i can do.
-'),
+    Oh you''re looking for an energy source?
+    Give me strawberry bait and i''ll see what i can do.
+    '),
     assert(talked_noticed(mechanic));
     write('
-You ask seller about some energy source needed to power old machinery,
-You wish you''d had this old note with serial number of needed battery.
-'),
+    You ask seller about some energy source needed to power old machinery,
+    You wish you''d had this old note with serial number of needed battery.
+    '),
     write('
-Oh you''re looking for an energy source?
-Give me strawberry bait and i''ll see what i can do.
-'),
+    Oh you''re looking for an energy source?
+    Give me strawberry bait and i''ll see what i can do.
+    '),
     assert(talked_noticed(mechanic));
     nl, !.
 
@@ -471,7 +478,7 @@ say(yes) :-
     talked_noticed(shady_dealer),
     write('
     "Yes" you say with a bit shaky voice
-    "enjoy your cake >:)" responds weird shopkeeper then gives you cake'),
+    "enjoy your cake >:)" she says'),
     assert(at(cake, shady_dealer)),
     assert(pickupable(cake)),
     take(cake), nl, !.
@@ -480,9 +487,9 @@ say(no) :-
     i_am_at(human_food_shop),
     talked_noticed(shady_dealer),
     write('
-    "No" you say with firm voice
-    "It''s a shame that you don''t want my cake" responds weird shopkeeper
-    "If you''ll ever change your mind you know where to find me" adds after a little break
+    "No" you say with firm voice.
+    "Such a shame. You don''t know what you''re missing out on." she responds.
+    "If you''ll ever change your mind you know where to find me" she adds after a little break.
     '), nl, !.
 
 say(_) :-
@@ -559,27 +566,27 @@ inspect(painting) :-
 inspect(skeleton) :-
     i_am_at(abandoned_cell),
     assert(pickupable(note)),
-    assert(pickupable(schemat)),
+    assert(pickupable(schema)),
     assert(at(note, abandoned_cell)),
-    assert(at(schemat, abandoned_cell)),
+    assert(at(schema, abandoned_cell)),
     write('
     It''s a human skeleton.
-    It seems to be laying here for a while
+    It seems to be have been laying here for a while.
     It has rusty helmet that''s stuck to its head.
     On closer inspection you see some kind of '),
-    ansi_format([fg(cyan)], 'schemat', []),
+    ansi_format([fg(cyan)], 'schema', []),
     write(' and an old crumpled '),
     ansi_format([fg(cyan)], 'note', []),
     write(' stuck in it''s stomach'), nl, !.
 
-inspect(schemat) :-
+inspect(schema) :-
     write('
-    It''s a schemat of an ancient elevator that leads to the surface.
+    It''s a schema of an ancient elevator that leads to the surface.
     There are some parts marked with red circles, maybe a note can explain what they mean.'), nl, !.
 
 inspect(note) :-
     write('
-    I cannot escape them they''ll catch me soon, to whoever find this notes
+    I cannot escape them they''ll catch me soon, to whoever finds this note,
     here are parts needed to fix the elevator:
         - rope
         - energy source
@@ -653,7 +660,7 @@ inspect(lever) :-
 
 inspect(lever) :-
     write('
-    Shiny lever, it seams really big
+    Shiny lever. It''s really big.
     '), nl, !.
 
 inspect(energy_source) :-
@@ -726,7 +733,6 @@ describe(streets) :-
 
 describe(market) :-
     write('
-    You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
     You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
     Along the road you see fancy jewelery shop and a supermarket with signboard that says '),
@@ -745,9 +751,9 @@ describe(jewelery_shop):-
 
 describe(junkyard) :-
     write('
-    With a ginormous '),
+    What a ginormous '),
     ansi_format([fg(magenta)], 'pile of rubbish', []),
-    write(' you can see something''s shining on the very far tip of this mountain.
+    write('. You can see something shiny on the very far tip of this mountain.
     '), nl.
 
 describe(elevator) :-
