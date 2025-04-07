@@ -10,8 +10,10 @@
     guard_not_alarmed/0,
     wearing_costume/0,
 
-    bait_given/0,
-    talked_noticed/1.
+    given/2,
+    talked_noticed/1,
+
+    agreed/0.
 
 :-
     retractall(at(_, _)),
@@ -28,7 +30,10 @@ equipment :-
 
 list_inventory :-
     holding(Item),
-    write('- '), write(Item), write(' '), nl,
+    write('- '),
+    ansi_format([bold, fg(cyan)], Item, []),
+    % write(Item),
+    write(' '), nl,
     fail.
 
 list_inventory.
@@ -108,9 +113,9 @@ give(Object, Person) :-
     at(Person, Place),
     i_am_at(Place),
     retract(holding(Object)),
-    assert(bait_given),
+    assert(given(Object, Person)),
     ansi_format([bold, fg(cyan)], Object, []),
-    write(' given.'), !, nl.
+    write(' given'), !, nl.
 
 inventory :-
     holding(X),
@@ -219,7 +224,8 @@ instructions :-
         write('use(What, On what)       -- use item on something'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
-        write('halt.              -     - to end the game and quit.'), nl,
+        write('give(What, To whom)      -- to give an item to a person '), nl,
+        write('halt.                    -- to end the game and quit.'), nl,
         nl.
 
 
@@ -363,16 +369,34 @@ talk(guard) :-
     Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
     '), nl, !.
 
-talk(shady_dealer).
+talk(shady_dealer) :-
+    \+ talked_noticed(shady_dealer),
+    write('
+    Hello my dear, /looks at you as if she new your true identity/ would you like some cake?'),
+    assert(talked_noticed(shady_dealer)), nl, !.
 
+talk(shady_dealer) :-
+    agreed,
+    write('
+enjoy your cake >:)'),
+    assert(at(cake, shady_dealer)),
+    assert(pickupable(cake)),
+    take(cake), nl, !.
 
-talk(mechanic) :-
-    talked_noticed(mechanic),
-    bait_given,
-    write('wowa'),
-    assert(at(energy_source, mechanic)),
-    assert(pickupable(energy_source)),
-    take(energy_source), nl, !.
+talk(shady_dealer) :-
+    write('
+    It''s a shame that you don''t want my cake
+    '), nl, !.
+
+ talk(mechanic) :-
+     talked_noticed(mechanic),
+     given(bait, mechanic),
+     write('
+ Thank you.
+ Here''s your energy source good to see young people still interacting with old technology.'),
+     assert(at(energy_source, mechanic)),
+     assert(pickupable(energy_source)),
+     take(energy_source), nl, !.
 
 talk(mechanic):-
     talked_noticed(mechanic),
@@ -383,10 +407,9 @@ talk(mechanic) :-
     assert(talked_noticed(mechanic)),
     nl, !.
 
-
 talk(fancy_jeweler) :-
     write('
-    You can''t afford anything in this shop. Get out. >:(').
+    You can''t afford anything in this shop. Get out. >:('), nl, !.
 
 talk(_) :-
     write('Can''t talk right now').
@@ -403,6 +426,30 @@ say(shark) :-
 
 say(energy_source).
 say(cake).
+
+say(yes) :-
+    i_am_at(human_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    Yes'),
+    assert(agreed), nl, !.
+
+say(no) :-
+    i_am_at(human_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    No'), nl, !.
+
+say(energy_source) :-
+    i_am_at(mechanic_shop),
+    talked_noticed(mechanic),
+    holding(note),
+    write('
+You ask seller about some energy source needed to power old machinery,
+You show him a serial number scribbled on an old note with hope that he''ll recognize it.');
+    write('
+You ask seller about some energy source needed to power old machinery,
+You wish you''d had this old note with serial number of needed battery.'), nl, !.
 
 say(_) :-
     write('It had no effect.').
@@ -476,6 +523,11 @@ inspect(skeleton) :-
 
 inspect(schemat).
 inspect(note).
+
+inspect(cake) :-
+    write('
+    The cake is a lie.
+    '), nl, !.
 
 inspect(chest) :-
     write('
