@@ -33,6 +33,12 @@ list_inventory :-
 
 list_inventory.
 
+move(Location) :-
+    i_am_at(Current),
+    retract(i_am_at(Current)),
+    assert(i_am_at(Location)),
+    !, nl.
+
 /* Increment guard irriation meter*/
 guard_irritation(0).
 increment(N) :-
@@ -388,6 +394,12 @@ talk(fancy_jeweler) :-
     write('
     You can''t afford anything in this shop. Get out. >:(').
 
+talk(king) :-
+    write('
+    Welcome.
+    '), nl,
+    quiz.
+
 talk(_) :-
     write('Can''t talk right now').
 
@@ -636,5 +648,52 @@ describe(elevator_room) :-
 
 describe(kings_chambers) :-
     write('
-    Kings chambers description
+    The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.
+    You are now standing before the King himself and his court.
+    This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.
+    You feel a sense of dread as you understand the weight of the situation you''re in.
     '), nl.
+
+quiz :-
+    write('The King leans forward. "Before you earn your freedom... you must prove yourself."'), nl,
+    question(1, 'What do fish breathe?',
+        ['a) Fire', 'b) Air', 'c) Water', 'd) Oxygen'], d),
+    question(2, 'What happens to coral when oceans warm?',
+        ['a) It glows brighter', 'b) It grows faster', 'c) It bleaches and dies', 'd) It moves'], c),
+    question(3, 'Which sea creature has no heart and no brain?',
+        ['a) Octopus', 'b) Starfish', 'c) Shark', 'd) Jellyfish'], d),
+    write('The King nods solemnly. "You may proceed."'), nl.
+
+question(Number, Text, Options, CorrectAnswer) :-
+    repeat,
+    format('~w. ~w~n', [Number, Text]),
+    print_options(Options),
+    write('> '),
+    read(UserInput),
+    normalize_input(UserInput, Answer),
+    ( member(Answer, [a,b,c,d]) ->
+        ( Answer = CorrectAnswer ->
+            true ;
+            fail_quiz
+        )
+    ; write('Invalid choice. Try again.'), nl, fail ).
+
+print_options([]).
+print_options([H|T]) :-
+    write(H), nl,
+    print_options(T).
+
+normalize_input(Raw, Lower) :-
+    ( atom(Raw) ->
+        downcase_atom(Raw, Lower)
+    ; string(Raw) ->
+        string_lower(Raw, Str),
+        atom_string(Lower, Str)
+    ; Lower = ''
+    ).
+
+fail_quiz :-
+    nl,
+    write('The court gasps. Neptalos slams his trident. "Wrong."'), nl,
+    write('The waters churn and drag you into the deep...'), nl,
+    abort.
