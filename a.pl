@@ -5,11 +5,8 @@
     at/2,
     holding/1,
     path/3,
-    guard_irritation/1,
     pickupable/1,
-    guard_not_alarmed/0,
     wearing_costume/0,
-
     given/2,
     talked_noticed/1.
 :-
@@ -19,28 +16,19 @@
 
 /* equipment */
 equipment :-
-    write("As you search through your pockets you find: "), nl,
+    write('As you search through your pockets you find: '), nl,
     list_inventory, nl.
 
 equipment :-
-        write('Your pockets are empty.'), nl.
+    write('Your pockets are empty.'), nl, !.
 
 list_inventory :-
     holding(Item),
     write('- '),
-    ansi_format([bold, fg(cyan)], Item, []),
-    % write(Item),
-    write(' '), nl,
+    ansi_format([bold, fg(cyan)], Item, []), nl,
     fail.
 
 list_inventory.
-
-/* Increment guard irriation meter*/
-guard_irritation(0).
-increment(N) :-
-    retract(guard_irritation(N)),
-    NewN is N + 1,
-    assert(guard_irritation(NewN)).
 
 /* Defining object usage */
 usable(What, On) :-
@@ -120,12 +108,6 @@ give(Object, Person) :-
     ansi_format([bold, fg(cyan)], Object, []),
     write(' given'), !, nl.
 
-inventory :-
-    holding(X),
-    write(X),
-    nl,
-    fail.
-
 
 /* These rules define the direction letters as calls to go/1. */
 
@@ -176,7 +158,6 @@ notice_objects_at(Place) :-
 
 notice_objects_at(_).
 
-
 notice_paths_from(Place) :-
     % ansi_format([fg('#CF97D7')], 'Possible paths:', []), nl,
     write('Possible paths: '), nl,
@@ -222,7 +203,7 @@ instructions :-
         write('drop(Object).            -- to put down an object.'), nl,
         write('look.                    -- to look around you again.'), nl,
         write('talk(Who).               -- talk to someone'), nl,
-        write('say(What)                -- say something'), nl,
+        write('say(What)                -- say/choose something'), nl,
         write('inspect(What).           -- get a closer description'), nl,
         write('use(What, On what)       -- use item on something'), nl,
         write('instructions.            -- to see this message again.'), nl,
@@ -256,19 +237,23 @@ use(fishing_rod, lake) :-
     After a few hours you cast your fishing rod one last time.
 
     A fish catches instantly but something is wrong. The fish is extremely strong. You fight for several minutes,
-    but refusing to let go, you get pulled inside the water.
-    '),
+    but refusing to let go, you get pulled inside the water.'), nl,
     retract(holding(fishing_rod)),
     write('
-    You wake up on the floor in a prison. "You''ll stay here until the king has time to deal with your execution" says the guard.
-    This is ridiculous how is a fish talking to you? You need to get out of here.
-    '),
+    "You crossed the line with fishing today, human. You''ll stay here until the king has time to proceed with your execution."'), nl,
     retract(i_am_at(lake)), assert(i_am_at(cell)), !.
+
+use(fishing_rod, hole) :-
+    usable(fishing_rod, hole),
+    at(shark_tooth, hole),
+    write('
+    After multiple minutes of frustration you succeed. It''s just a big tooth. Disappointed, you put it into your pocket.'), nl,
+    assert(pickupable(shark_tooth)), take(shark_tooth), !.
 
 use(key, door) :-
     usable(key, door),
+    \+ path((cell, n, corridor)),
     assert(path(cell, n, corridor)),
-    assert(path(corridor, s, cell)),
     write('The door unlocks.'), !.
 
 use(costume, _) :-
@@ -281,11 +266,11 @@ use(costume, _) :-
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
-    \+ holding(lever)
     maybe -> write('The hook perfectly wraps around.'), assert(pickupable(lever)), take(lever), !;
     \+talked_noticed(lever),
     write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
     assert(talked_noticed(lever)),
+    write('Try again'),
     nl, !.
 
 use(_, _) :-
@@ -294,6 +279,8 @@ use(_, _) :-
 /* Paths */
 path(home, n, lake).
 path(lake, s, home).
+
+path(corridor, s, cell).
 
 path(corridor, n, abandoned_cell).
 path(abandoned_cell, s, corridor).
@@ -347,9 +334,6 @@ pickupable(fishing_rod).
 pickupable(costume).
 pickupable(bait).
 pickupable(rope).
-% rope
-% energy source
-% lever
 
 /* Npc locations */
 at(guard, cell).
@@ -376,6 +360,8 @@ at(costume, chest).
 at(fishing_rod, chest).
 
 at(skeleton, abandoned_cell).
+at(hole, abandoned_cell).
+at(shark_tooth, hole).
 
 at(cabinet, kitchen).
 at(bait, cabinet).
@@ -465,7 +451,9 @@ say(shark) :-
     i_am_at(cell),
     \+ pickupable(key),
     write('
-    The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
+    You start shouting "SHARK".
+
+    In preparation the guard suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
 
@@ -502,7 +490,6 @@ inspect(X) :-
     '), !.
 
 inspect(cat) :-
-    i_am_at(home),
     write('
     It''s an orange cat. It may be a dummy but you still love it.
     '), nl, !.
@@ -520,8 +507,8 @@ inspect(fishing_rod) :-
 
 inspect(guard) :-
     write('
-    It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
-    On one of his fins hangs a key. He seems very anxious, maybe you could say something to distract him.
+    It seems to be a pufferfish warrior. You wonder how large he gets when in fighting.
+    A key hangs on his fin. He seems very anxious, maybe you could say something to distract him.
     '), nl, !.
 
 inspect(guard) :-
@@ -590,6 +577,11 @@ inspect(note) :-
     Maybe you''ll have more luck than i did.
         '), nl, !.
 
+inspect(hole) :-
+    write('
+    Something is shining deep inside, but you can''t reach it.
+    '), nl, !.
+
 inspect(cake) :-
     write('
     The cake is a lie.
@@ -598,7 +590,7 @@ inspect(cake) :-
 inspect(chest) :-
     write('
     A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your fishing rod and
-    a fish costume. Was one of the prisoners impersonating someone?
+    a fish costume. Someone here was a definitely a creative criminal.
     '), nl, !.
 
 inspect(cabinet) :-
