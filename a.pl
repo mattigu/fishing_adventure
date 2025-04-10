@@ -409,7 +409,7 @@ talk(shady_dealer) :-
     Hello my dear, /looks at you as if she knew your true identity/ would you like some cake?'),
     assert(talked_noticed(shady_dealer)), nl, !.
 
- talk(mechanic) :-
+talk(mechanic) :-
     talked_noticed(mechanic),
     given(bait, mechanic),
     write('
@@ -521,7 +521,6 @@ inspect(fishing_rod) :-
     write('
     You thought it was gone forever. It''s still as good as new.
     '), nl, !.
-
 
 inspect(guard) :-
     pickupable(key),
@@ -671,7 +670,7 @@ inspect(lever) :-
 
 inspect(energy_source) :-
     write('
-    Old acumulator, no one here uses them anymore it''s a relic of the past perfect for ancient elevator
+    No one here uses them anymore, it''s a relic of the past perfect for an ancient elevator
     '), nl, !.
 
 inspect(trash_pile) :-
@@ -694,7 +693,7 @@ describe(lake) :-
 
 describe(cell) :-
     write('
-    A damp underwater cell. Not even a bed inside. You hear muffled echoes filling the silence.
+    A damp underwater cell. You hear muffled echoes filling the silence.
     Behind the bars stands, or rather swims, a guard.
     '), nl.
 
