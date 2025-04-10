@@ -253,7 +253,7 @@ use(fishing_rod, hole) :-
 
 use(key, door) :-
     usable(key, door),
-    \+ path((cell, n, corridor)),
+    \+ path(cell, n, corridor),
     assert(path(cell, n, corridor)),
     write('The door unlocks.'), !.
 
@@ -506,16 +506,17 @@ inspect(fishing_rod) :-
     You thought it was gone forever. It''s still as good as new.
     '), nl, !.
 
-inspect(guard) :-
-    write('
-    It seems to be a pufferfish warrior. You wonder how large he gets when in fighting.
-    A key hangs on his fin. He seems very anxious, maybe you could say something to distract him.
-    '), nl, !.
 
 inspect(guard) :-
     pickupable(key),
     write('
     The guard can''t stop being mad at you and thus can''t shrink no matter how much he tries.
+    '), nl, !.
+
+inspect(guard) :-
+    write('
+    It seems to be a pufferfish warrior. You wonder how large he gets when in fighting.
+    A key hangs on his fin. He seems very anxious, maybe you could say something to distract him.
     '), nl, !.
 
 inspect(door) :-
