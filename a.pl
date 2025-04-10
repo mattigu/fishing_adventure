@@ -251,10 +251,10 @@ use(fishing_rod, lake) :-
 
 use(fishing_rod, hole) :-
     usable(fishing_rod, hole),
-    at(shark_tooth, hole),
+    at(sharktooth_necklace, hole),
     write('
-    After multiple minutes of frustration you succeed. It''s just a big tooth. Disappointed, you put it into your pocket.'), nl,
-    assert(pickupable(shark_tooth)), take(shark_tooth), !.
+    After multiple minutes of frustration you succeed. It''s just a big tooth on a string. Disappointed, you put it into your pocket.'), nl,
+    assert(pickupable(sharktooth_necklace)), take(sharktooth_necklace), !.
 
 use(key, door) :-
     usable(key, door),
@@ -367,7 +367,7 @@ at(fishing_rod, chest).
 
 at(skeleton, abandoned_cell).
 at(hole, abandoned_cell).
-at(shark_tooth, hole).
+at(sharktooth_necklace, hole).
 
 at(cabinet, kitchen).
 at(bait, cabinet).
