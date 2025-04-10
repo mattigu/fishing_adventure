@@ -145,53 +145,55 @@ skip :-
     assert(holding(c)).
 /* This rule tells how to move in a given direction. */
 
-go(Direction) :-
-        i_am_at(Here),
-        path(Here, Direction, There),
-        (   There = elevator_room ->
-            (   holding(a),
-                holding(b),
-                holding(c) ->
-                        write("Having found all three missing parts of the elevator, you're finally getting ready to get out of this place.
-Getting closer you notice the dimly lit lights in the elevator room, and a guard rapidly approaching you.
-''OI, WHAT ARE YOU DOING HERE? THIS PLACE IS OFF LIMITS, WE'VE GOT A PRISONER TRYING TO ESCAPE!''"), nl, nl,
-                        (holding(necklace) ->
-                            write("You''re startled by the unexpected encounter, but quickly you remember the sharktooth necklace you''ve found back at the prison.
-Upon showing it to the guard, you can see that he''s clearly impressed.
-''Wow it really is an honor sir, we don''t have many warriors around anymore, you can go right through!''
-Evading a close call, you go past the guard, standing before the elevator you take out all the parts you've collected and get to repairing.
-Assembling the ancient elevator was no easy feat, but after some work, you''ve managed to finish it
-You step into the elevator and start moving, you see the entirety of the underwater city pass you by.
-Finally you get to the surface, you're no longer in the accursed water.
-You decide to go back to your home, you're exhausted, but you know one thing for sure:
-You will not be going fishing for a good while.
-THE END - Elevator ending"), nl,
+go(n) :-
+    i_am_at(outskirts),
+    (   holding(a),
+        holding(b),
+        holding(c) ->
+                write('
+    Having found all three missing parts of the elevator, you''re finally getting ready to get out of this place.
+    Getting closer you notice the dimly lit lights in the elevator room, and a guard rapidly approaching you.
+    ''OI, WHAT ARE YOU DOING HERE? THIS PLACE IS OFF LIMITS, WE''VE GOT A PRISONER TRYING TO ESCAPE!'''), nl, nl,
+                (holding(necklace) ->
+                            write('
+    You''re startled by the unexpected encounter, but quickly you remember the sharktooth necklace you''ve found back at the prison.
+    Upon showing it to the guard, you can see that he''s clearly impressed.
+    ''Wow it really is an honor sir, we don''t have many warriors around anymore, you can go right through!''
+    Evading a close call, you go past the guard, standing before the elevator you take out all the parts you''ve collected and get to repairing.
+    Assembling the ancient elevator was no easy feat, but after some work, you''ve managed to finish it
+    You step into the elevator and start moving, you see the entirety of the underwater city pass you by.
+    Finally you get to the surface, you''re no longer in the accursed water.
+    You decide to go back to your home, you''re exhausted, but you know one thing for sure:
+    You will not be going fishing for a good while.
+    THE END - Elevator ending'), nl,
                             halt
                             ;   
-                            write("You start trembling, why was this guard here? Why now of all times?
-The guard is staring holes through you and finally yells out:
-'WAIT A MINUTE, YOU'RE NOT A FISH ARE YOU! YOU'RE COMING WITH ME TO THE KING!'
-Hopeless, you get dragged by the guard into the king's chambers. You think to yourself, 'Is it finally the end?'"),
-                            retract(i_am_at(Here)),
+                            write(
+    'You start trembling, why was this guard here? Why now of all times?
+    The guard is staring holes through you and finally yells out:
+    ''WAIT A MINUTE, YOU''RE NOT A FISH ARE YOU! YOU''RE COMING WITH ME TO THE KING!''
+    Hopeless, you get dragged by the guard into the king''s chambers. You think to yourself, ''Is it finally the end?'''),
+                            retract(i_am_at(outskirts)),
                             assert(i_am_at(kings_chambers)),
                             !, look
                         )
-                        ;  
-                        write("not have all") ,
-                        retract(i_am_at(Here)),
-                        assert(i_am_at(There)),
-                        !, look
-                )
-                ;
-                retract(i_am_at(Here)),
-                assert(i_am_at(There)),
-                !, look
+        ;  
+        retract(i_am_at(outskirts)),
+        assert(i_am_at(elevator))
+    ), !.
 
-        ).
+go(Direction) :-
+        i_am_at(Here),
+        path(Here, Direction, There),
+        retract(i_am_at(Here)),
+        assert(i_am_at(There)),
+        !, look.
 
 
 go(_) :-
         write('You can''t go that way.').
+
+
 
 
 /* This rule tells how to look about you. */
@@ -436,14 +438,14 @@ talk(fancy_jeweler) :-
     You can''t afford anything in this shop. Get out. >:(').
 
 talk(king) :-
-    write("
-    'Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you're trying to escape as well?
-    HA, well it's time to stop your little charade!'
+    write('
+    "Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you''re trying to escape as well?
+    HA, well it''s time to stop your little charade!"
     You start pleading to the king that you had no idea that fish were sentient,  had families and communities. 
-    'My eyes have been opened! I've learned so much since coming here! I would never kill fish again!'
-    'Oh?' -the King grunts 'Let's put that to the test then, I'll ask you three questions, miss even one, and you won't like what happens next!'
-    You have just been given a once in a lifetime chance, don't mess it up.
-    "), nl,
+    "My eyes have been opened! I''ve learned so much since coming here! I would never kill fish again!
+    "Oh?" -the King grunts "Let''s put that to the test then, I''ll ask you three questions, miss even one, and you won''t like what happens next!"
+    You have just been given a once in a lifetime chance, don''t mess it up.
+    '), nl,
     quiz.
 
 talk(_) :-
@@ -708,28 +710,32 @@ describe(kings_chambers) :-
     '), nl.
 
 quiz :-
-    write('"Let''s start with a simple one shall we?"'), nl,
+    write('
+    "Let''s start with a simple one shall we?"'), nl,
     question(1, 'What is currently the biggest enemy of fishkind?',
         ['a) Octopuses', 'b) Starfish', 'c) Birds', 'd) Sharks'], d),
-    write('"Now let''s see how much attention you''ve paid to our locals..."'), nl, 
+    write('
+    "Now let''s see how much attention you''ve paid to our locals..."'), nl, 
     question(2, 'What is fishkind''s favorite bait flavor?',
         ['a) Seaweed', 'b) Banana', 'c) Strawberry', 'd) Apple'], c),
-    write('"Now lastly, something about our history..."'), nl, 
+    write('
+    "Now lastly, something about our history..."'), nl, 
     question(3, 'What symbol do fishkind heroes and warriors wear??',
         ['a) A Coral Cane', 'b) A Seaweed Crown', 'c) Mantle', 'd) A Sharktooth necklace'], d),
-    write('"Impressive" -  the king nods, "But still don''t you think just letting you off the hook for that would be taking it too far?"
-The king seems to be pondering about your fate, suddenly, an idea comes to your mind:
-"Over the years, I haven''t just caught fish, but SHARKS too! I can be useful to you, if you let me go, I''ll catch sharks exclusively! Wouldn'' that help you too?"
-The king seems troubled by your proposal.
-"You raise a good point, but still you''ve committed grave crimes against our kind.
-You are to catch sharks exclusively and provide this kingdom with a weekly 10 kilograms of strawberry bait. Understood?"
-The king looks at you sternly.
-"Yes!"- you answer with fear.
-"Good. Remember, break the agreement and we''ll find you. Next time there won''t be a second chance."
-The king calls for a carriage, that brings you straight to the surface. You get to the land safely.
-You finally return to your home and fall into your bed like a log.
-So, when are we going fishing next?
-THE END - King ending'), nl, halt.
+    write('
+    "Impressive" -  the king nods, "But still don''t you think just letting you off the hook for that would be taking it too far?"
+    The king seems to be pondering about your fate, suddenly, an idea comes to your mind:
+    "Over the years, I haven''t just caught fish, but SHARKS too! I can be useful to you, if you let me go, I''ll catch sharks exclusively! Wouldn'' that help you too?"
+    The king seems troubled by your proposal.
+    "You raise a good point, but still you''ve committed grave crimes against our kind.
+    You are to catch sharks exclusively and provide this kingdom with a weekly 10 kilograms of strawberry bait. Understood?"
+    The king looks at you sternly.
+    "Yes!"- you answer with fear.
+    "Good. Remember, break the agreement and we''ll find you. Next time there won''t be a second chance."
+    The king calls for a carriage, that brings you straight to the surface. You get to the land safely.
+    You finally return to your home and fall into your bed like a log.
+    So, when are we going fishing next?
+    THE END - King ending'), nl, halt.
 
 question(Number, Text, Options, CorrectAnswer) :-
     repeat,
