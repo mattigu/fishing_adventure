@@ -273,9 +273,11 @@ use(fishing_rod, trash_pile) :-
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
+    \+ pickupable(lever),
     maybe -> write('The hook perfectly wraps around.'), assert(pickupable(lever)), take(lever), !;
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
+    \+ pickupable(lever),
     write('Try again'),
     nl, !.
 
