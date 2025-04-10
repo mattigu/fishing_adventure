@@ -257,12 +257,30 @@ use(key, door) :-
     assert(path(cell, n, corridor)),
     write('The door unlocks.'), !.
 
+use(cabinet_key, cabinet) :-
+    usable(cabinet_key, cabinet),
+    \+ pickupable(bait),
+    write('
+    The cabinet opens with a quiet click.
+    '),
+    assert(pickupable(bait)), nl, !.
+
 use(costume, _) :-
     holding(costume),
     assert(wearing_costume),
     write('
     It'' a tight fit but you manage to put it on.
     '), !.
+
+use(cake, _) :-
+    write('
+    You start eating the fishiest cake of your life, both literally and metaphorically.
+    You nearly your tooth on something hard.
+    It''s a '),
+    ansi_format([fg(cyan)], 'small key.', []),
+    assert(pickupable(cabinet_key)), assert(holding(cabinet_key)), nl,
+    write('You got a'),
+    ansi_format([bold, fg(cyan)], ' cabinet_key', []), nl, !.
 
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
@@ -321,8 +339,11 @@ path(outskirts, w, streets).
 path(market, n, mechanic_shop).
 path(mechanic_shop, s, market).
 
-path(market, w, human_food_shop).
-path(human_food_shop, e, market).
+% path(market, w, human_food_shop).
+% path(human_food_shop, e, market).
+
+path(market, w, fish_food_shop).
+path(fish_food_shop, e, market).
 
 path(market, e, jewelery_shop).
 path(jewelery_shop, w, market).
@@ -340,7 +361,7 @@ path(elevator, u, outside).
 /* Pickupables*/
 pickupable(fishing_rod).
 pickupable(costume).
-pickupable(bait).
+% pickupable(bait).
 pickupable(rope).
 
 /* Npc locations */
@@ -349,7 +370,9 @@ at(guard, corridor).
 
 at(mechanic, mechanic_shop).
 at(fancy_jeweler, jewelery_shop).
-at(shady_dealer, human_food_shop).
+% at(shady_dealer, human_food_shop).
+at(shady_dealer, fish_food_shop).
+
 
 at(king, kings_chambers).
 
@@ -388,6 +411,9 @@ at(lever, trash_pile).
 at(note, skeleton).
 at(schema, skeleton).
 
+at(statue, streets).
+at(cabinet_key, cake).
+
 /* Dialogues*/
 talk(cat) :-
     can_talk(cat),
@@ -410,8 +436,10 @@ talk(guard) :-
 
 talk(shady_dealer) :-
     \+ talked_noticed(shady_dealer),
+    % write(' Hello my dear, /looks at you as if she knew your true identity/ would you like some cake?'),
     write('
-    Hello my dear, /looks at you as if she knew your true identity/ would you like some cake?'),
+    Hello my dear, /looks at you as if she''d like to eat you whole/ would you like some cake?
+    '),
     assert(talked_noticed(shady_dealer)), nl, !.
 
  talk(mechanic) :-
@@ -469,7 +497,7 @@ say(shark) :-
     assert(pickupable(key)), !.
 
 say(yes) :-
-    i_am_at(human_food_shop),
+    i_am_at(fish_food_shop),
     talked_noticed(shady_dealer),
     write('
     "Yes" you say with a bit shaky voice
@@ -479,7 +507,7 @@ say(yes) :-
     take(cake), nl, !.
 
 say(no) :-
-    i_am_at(human_food_shop),
+    i_am_at(fish_food_shop),
     talked_noticed(shady_dealer),
     write('
     "No" you say with firm voice.
@@ -592,10 +620,8 @@ inspect(hole) :-
     Something is shining deep inside, but you can''t reach it.
     '), nl, !.
 
-inspect(cake) :-
-    write('
-    The cake is a lie.
-    '), nl, !.
+% inspect(cake) :-
+%     write('The cake is a lie.'), nl, !.
 
 inspect(chest) :-
     write('
@@ -604,9 +630,19 @@ inspect(chest) :-
     '), nl, !.
 
 inspect(cabinet) :-
-    assert(pickupable(bait)),
+    \+ pickupable(bait),
     write('
-    The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
+    Fancy cabinet covered in floral pattern. It''s locked, you will need a key to unlock it.
+    '),
+    nl, !.
+
+inspect(cabinet) :-
+    % assert(pickupable(bait)),
+    pickupable(bait),
+    write('
+    The fancy cabinet is filled with your strawberry flavoured '),
+    ansi_format([fg(cyan)], 'bait', []),
+    write('. You''re happy knowing it''s a hit among the fish.
     '), nl, !.
 
 inspect(tables) :-
@@ -642,7 +678,7 @@ inspect(shady_dealer) :-
     write('
     Looking at this fish gives you feeling of uneasiness.
     She has wide uncanny smile and smears of what seems to be cake on her face.
-    You begin to wonder if the food is human''s or from human.
+    You begin to wonder if the food is fish''s or from fish.
     '), nl.
 
 inspect(rope) :-
@@ -726,26 +762,46 @@ describe(kitchen) :-
 
 describe(streets) :-
     write('
-    Normal fishy street.
+    Normal fishy street. There''s a giant statue at the center.
     '), nl.
+
+describe(statue) :-
+    write('
+    At the center, you can see a statue of mighty fish warriors fighting a great shark.
+    Each of them wears a trophy around their neck, which, upon closer inspection,
+    turns out to be a necklace made out of shark''s teeth.
+
+    At the bottom you can see an inscription that says '),
+    ansi_format([bold, fg(magenta)], 'To all fallen to great shark war', []), nl.
 
 describe(market) :-
     write('
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
     You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
-    Along the road you see fancy jewelery shop and a supermarket with signboard that says '),
-    ansi_format([bold, fg(red)], 'human food', []),
+    Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food'),
+    % ansi_format([bold, fg(red)], 'human food', []),
     write('. '), nl.
 
 describe(mechanic_shop):-
-    write('Mechanic shop'), nl.
+    write('
+    It''s a tiny shop filled with gears, tools and heavy machinery.
+    You can see a variety of batteries on the top shelf behind the seller.
+    '), nl.
 
-describe(human_food_shop):-
-    write('Human food shop'), nl.
+% describe(human_food_shop):-
+%     write('Shop filled with variety of nostalgic smells and sights. They remind you of your home.You can see jars filled with bigos and pierogies, alongside with all sorts of sweets froms your homeland.'), nl.
+
+describe(fish_food_shop) :-
+    write('
+    Seemingly normal supermarket, you see food for every fish species you can imagine.
+    There''s a note written with big red letters '),
+    ansi_format([bold, fg(red)], 'STRAWBERRY BAIT SOLD OUT', []), nl, !.
 
 describe(jewelery_shop):-
-    write('Jewelery shop'), nl.
-
+    write('
+    As soon as you walk in you are blinded by enormous amount of shiny gems.
+    In the center stands Betta fish of outstanding beauty.
+    '), nl.
 
 describe(junkyard) :-
     write('
