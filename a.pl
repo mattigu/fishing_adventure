@@ -14,6 +14,12 @@
     retractall(i_am_at(_)),
     retractall(alive(_)).
 
+
+:- initialization(instructions).
+
+:- initialization(intro).
+
+:- initialization(look).
 /* equipment */
 equipment :-
     holding(_),
@@ -113,12 +119,62 @@ u :- go(u).
 
 d :- go(d).
 
+move(Location) :-
+    i_am_at(Current),
+    retract(i_am_at(Current)),
+    assert(i_am_at(Location)),
+    !, nl.
+
+skip :-
+    assert(holding(energy_source)),
+    assert(holding(lever)),
+    assert(holding(rope)).
+/* This rule tells how to move in a given direction. */
 
 /* This rule tells how to move in a given direction. */
 go(n) :-
     i_am_at(home),
     \+ went_fishing,
     write('It''s so warm inside. Are you sure you want to go fishing today? say(yes / no)'), nl, !.
+
+
+go(n) :-
+    i_am_at(outskirts),
+    (   holding(energy_source),
+        holding(lever),
+        holding(rope) ->
+                write('
+    Having found all three missing parts of the elevator, you''re finally getting ready to get out of this place.
+    Getting closer you notice the dimly lit lights in the elevator room, and a guard rapidly approaching you.
+    ''OI, WHAT ARE YOU DOING HERE? THIS PLACE IS OFF LIMITS, WE''VE GOT A PRISONER TRYING TO ESCAPE!'''), nl, nl,
+                (holding(sharktooth_necklace) ->
+                            write('
+    You''re startled by the unexpected encounter, but quickly you remember the sharktooth necklace you''ve found back at the prison.
+    Upon showing it to the guard, you can see that he''s clearly impressed.
+    ''Wow it really is an honor sir, we don''t have many warriors around anymore, you can go right through!''
+    Evading a close call, you go past the guard, standing before the elevator you take out all the parts you''ve collected and get to repairing.
+    Assembling the ancient elevator was no easy feat, but after some work, you''ve managed to finish it
+    You step into the elevator and start moving, you see the entirety of the underwater city pass you by.
+    Finally you get to the surface, you''re no longer in the accursed water.
+    You decide to go back to your home, you''re exhausted, but you know one thing for sure:
+    You will not be going fishing for a good while.
+    THE END - Elevator ending'), nl,
+                            halt
+                            ;   
+                            write(
+    'You start trembling, why was this guard here? Why now of all times?
+    The guard is staring holes through you and finally yells out:
+    ''WAIT A MINUTE, YOU''RE NOT A FISH ARE YOU! YOU''RE COMING WITH ME TO THE KING!''
+    Hopeless, you get dragged by the guard into the king''s chambers. You think to yourself, ''Is it finally the end?'''),
+                            retract(i_am_at(outskirts)),
+                            assert(i_am_at(kings_chambers)),
+                            !, look
+                        )
+        ;  
+        retract(i_am_at(outskirts)),
+        assert(i_am_at(elevator_room))
+    ), !.
+
 
 
 go(Direction) :-
@@ -222,7 +278,7 @@ intro :-
     '), nl.
 
 /* Start location */
-i_am_at(cell).
+i_am_at(home).
 
 /* Usable items*/
 use(fishing_rod, lake) :-
@@ -433,7 +489,7 @@ talk(guard) :-
 talk(shady_dealer) :-
     \+ talked_noticed(shady_dealer),
     write('
-    Hello my dear, /looks at you as if she''d like to eat you whole/ would you like some cake?
+    Hello my dear, *looks at you as if she''d like to eat you whole* would you like some cake?
     '),
     assert(talked_noticed(shady_dealer)), nl, !.
 
@@ -467,6 +523,18 @@ talk(fancy_jeweler) :-
     write('
     You can''t afford anything in this shop. Get out. >:('), nl, !.
 
+talk(king) :-
+    can_talk(king),
+    write('
+    "Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you''re trying to escape as well?
+    HA, well it''s time to stop your little charade!"
+    You start pleading to the king that you had no idea that fish were sentient,  had families and communities. 
+    "My eyes have been opened! I''ve learned so much since coming here! I would never kill fish again!
+    "Oh?" -the King grunts "Let''s put that to the test then, I''ll ask you three questions, miss even one, and you won''t like what happens next!"
+    You have just been given a once in a lifetime chance, don''t mess it up.
+    '), nl,
+    quiz, !.
+
 talk(_) :-
     write('Can''t talk right now').
 
@@ -490,7 +558,8 @@ say(yes) :-
 say(no) :-
     i_am_at(home),
     \+ went_fishing,
-    write('You decide to take a day off and stay home. Nothing unusual happens that day.'),
+    write('You decide to take a day off and stay home. Nothing unusual happens that day.
+THE END - Lazy ending'), nl,
     halt, !.
 
 say(yes) :-
@@ -794,7 +863,7 @@ describe(mechanic_shop):-
 describe(fish_food_shop) :-
     write('
     Shop filled with variety of nostalgic smells and sights. They remind you of your home.
-    Apart from regular fish food uou can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.
+    Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.
     You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species.
     '), nl,
     write('
@@ -816,20 +885,101 @@ describe(junkyard) :-
 
 describe(elevator) :-
     write('
-    elevators description
+    You come closer to check out the out of place elevator, it has seen better days, that''s for sure. 
+    You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?
+    Then it strikes you, sneaking about through the kingdom gained you some precious information. 
+    You recognize the elevator as ancient means of transportation that leads to the surface!
+    Upon closer examination you notice that mainly the energy source, the lever and the rope are missing.
+    Maybe there actually is a way to fix this thing?
     '), nl.
+
 
 describe(outskirts) :-
     write('
-    outskirts description
+    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years. 
+    In the distance you notice a small cottage that stands out in the middle of the nothingness.
     '), nl.
+
 
 describe(elevator_room) :-
     write('
-    Elevator rooms description
+    You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.
+    You''re ready to turn back, but something catches your eye ... an elevator? 
     '), nl.
+
 
 describe(kings_chambers) :-
     write('
-    Kings chambers description
+    The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.
+    You are now standing before the King himself and his court.
+    This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.
+    You feel a sense of dread as you understand the weight of the situation you''re in.
     '), nl.
+
+quiz :-
+    write('
+    "Let''s start with a simple one shall we?"'), nl,
+    question(1, 'What is currently the biggest enemy of fishkind?',
+        ['a) Octopuses', 'b) Starfish', 'c) Birds', 'd) Sharks'], d),
+    write('
+    "Now let''s see how much attention you''ve paid to our locals..."'), nl, 
+    question(2, 'What is fishkind''s favorite bait flavor?',
+        ['a) Seaweed', 'b) Banana', 'c) Strawberry', 'd) Apple'], c),
+    write('
+    "Now lastly, something about our history..."'), nl, 
+    question(3, 'What symbol do fishkind heroes and warriors wear??',
+        ['a) A Coral Cane', 'b) A Seaweed Crown', 'c) Mantle', 'd) A Sharktooth necklace'], d),
+    write('
+    "Impressive" -  the king nods, "But still don''t you think just letting you off the hook for that would be taking it too far?"
+    The king seems to be pondering about your fate, suddenly, an idea comes to your mind:
+    "Over the years, I haven''t just caught fish, but SHARKS too! I can be useful to you, if you let me go, I''ll catch sharks exclusively! Wouldn'' that help you too?"
+    The king seems troubled by your proposal.
+    "You raise a good point, but still you''ve committed grave crimes against our kind.
+    You are to catch sharks exclusively and provide this kingdom with a weekly 10 kilograms of strawberry bait. Understood?"
+    The king looks at you sternly.
+    "Yes!"- you answer with fear.
+    "Good. Remember, break the agreement and we''ll find you. Next time there won''t be a second chance."
+    The king calls for a carriage, that brings you straight to the surface. You get to the land safely.
+    You finally return to your home and fall into your bed like a log.
+    So, when are we going fishing next?
+    THE END - King ending'), nl, halt.
+
+question(Number, Text, Options, CorrectAnswer) :-
+    repeat,
+    format('~w. ~w~n', [Number, Text]),
+    print_options(Options),
+    write('> '),
+    read(UserInput),
+    normalize_input(UserInput, Answer),
+    ( member(Answer, [a,b,c,d]) ->
+        ( Answer = CorrectAnswer ->
+            true ;
+            fail_quiz
+        )
+    ; write('Invalid choice. Try again.'), nl, fail ).
+
+print_options([]).
+print_options([H|T]) :-
+    write(H), nl,
+    print_options(T).
+
+normalize_input(Raw, Lower) :-
+    ( atom(Raw) ->
+        downcase_atom(Raw, Lower)
+    ; string(Raw) ->
+        string_lower(Raw, Str),
+        atom_string(Lower, Str)
+    ; Lower = ''
+    ).
+
+fail_quiz :-
+    nl,
+    write('The court gasps. The King slams his trident. "Wrong."
+    You have just forfeited you final chance at salvation.
+    The King''s trident starts emanating light. You can feel your body change.
+    You can feel your lungs collapsing, holes opening up on your neck. 
+    You lose your fingers and feet. You have now become a fish.
+    "How does it feel becoming something you''ve hunted for so long! Enjoy the rest of your life in this kingdom!"
+    You have lost, there is nothing to do now but spend the rest of your life as a fish..."
+    THE END - Bad ending'), nl,
+    halt.
