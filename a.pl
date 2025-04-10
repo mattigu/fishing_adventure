@@ -222,7 +222,7 @@ intro :-
     '), nl.
 
 /* Start location */
-i_am_at(home).
+i_am_at(cell).
 
 /* Usable items*/
 use(fishing_rod, lake) :-
@@ -472,11 +472,11 @@ talk(_) :-
 
 /* Say events */
 
-say(shark) :-
+say(sharks) :-
     i_am_at(cell),
     \+ pickupable(key),
     write('
-    You start shouting "SHARK".
+    You start shouting "SHAAAARKS!!".
 
     In preparation the guard suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
