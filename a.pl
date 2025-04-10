@@ -8,7 +8,8 @@
     pickupable/1,
     wearing_costume/0,
     given/2,
-    talked_noticed/1.
+    talked_noticed/1,
+    went_fishing/0.
 :-
     retractall(at(_, _)),
     retractall(i_am_at(_)),
@@ -125,6 +126,11 @@ d :- go(d).
 
 
 /* This rule tells how to move in a given direction. */
+go(n) :-
+    i_am_at(home),
+    \+ went_fishing,
+    write('It''s so warm inside. Are you sure you want to go fishing today? say(yes / no)'), nl, !.
+
 
 go(Direction) :-
         i_am_at(Here),
@@ -456,6 +462,17 @@ say(shark) :-
     In preparation the guard suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
+
+say(yes) :-
+    i_am_at(home),
+    \+ went_fishing,
+    assert(went_fishing), go(n), !.
+
+say(no) :-
+    i_am_at(home),
+    \+ went_fishing,
+    write('You decide to take a day off and stay home. Nothing unusual happens that day.'),
+    halt, !.
 
 say(yes) :-
     i_am_at(human_food_shop),
