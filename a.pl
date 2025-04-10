@@ -266,11 +266,16 @@ use(costume, _) :-
 
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
+    \+ talked_noticed(lever),
+    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
+    assert(talked_noticed(lever)), nl, !.
+
+use(fishing_rod, trash_pile) :-
+    usable(fishing_rod, trash_pile),
     talked_noticed(lever),
     maybe -> write('The hook perfectly wraps around.'), assert(pickupable(lever)), take(lever), !;
-    \+talked_noticed(lever),
-    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
-    assert(talked_noticed(lever)),
+    usable(fishing_rod, trash_pile),
+    talked_noticed(lever),
     write('Try again'),
     nl, !.
 
@@ -377,6 +382,9 @@ at(lever, junkyard).
 
 at(trash_pile, junkyard).
 at(lever, trash_pile).
+
+at(note, skeleton).
+at(schema, skeleton).
 
 /* Dialogues*/
 talk(cat) :-
@@ -552,8 +560,6 @@ inspect(skeleton) :-
     i_am_at(abandoned_cell),
     assert(pickupable(note)),
     assert(pickupable(schema)),
-    assert(at(note, abandoned_cell)),
-    assert(at(schema, abandoned_cell)),
     write('
     It''s a human skeleton.
     It seems to be have been laying here for a while.
