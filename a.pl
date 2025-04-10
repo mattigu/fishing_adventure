@@ -7,7 +7,7 @@
     path/3,
     pickupable/1,
     wearing_costume/0,
-    given/2,
+    % given/2,
     talked_noticed/1.
 :-
     retractall(at(_, _)),
@@ -100,14 +100,14 @@ drop(_) :-
 
 /* Giving objects to NPC */
 
-give(Object, Person) :-
-    holding(Object),
-    at(Person, Place),
-    i_am_at(Place),
-    retract(holding(Object)),
-    assert(given(Object, Person)),
-    ansi_format([bold, fg(cyan)], Object, []),
-    write(' given'), !, nl.
+% give(Object, Person) :-
+%     holding(Object),
+%     at(Person, Place),
+%     i_am_at(Place),
+%     retract(holding(Object)),
+%     assert(given(Object, Person)),
+%     ansi_format([bold, fg(cyan)], Object, []),
+%     write(' given'), !, nl.
 
 
 /* These rules define the direction letters as calls to go/1. */
@@ -275,9 +275,9 @@ use(costume, _) :-
 use(cake, _) :-
     write('
     You start eating the fishiest cake of your life, both literally and metaphorically.
-    You nearly your tooth on something hard.
+    You nearly chip your tooth on something hard.
     It''s a '),
-    ansi_format([fg(cyan)], 'small key.', []),
+    ansi_format([fg(cyan)], 'small key.', []), nl,
     assert(pickupable(cabinet_key)), assert(holding(cabinet_key)), nl,
     write('You got a'),
     ansi_format([bold, fg(cyan)], ' cabinet_key', []), nl, !.
@@ -431,8 +431,10 @@ talk(guard) :-
 talk(guard) :-
     can_talk(guard),
     write('
-    Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
-    '), nl, !.
+    Don''t talk to me. I''m busy keeping watch. These damn '),
+    ansi_format([fg(cyan)], 'sharks', []),
+    write(' can show up at any moment.'),
+    nl, !.
 
 talk(shady_dealer) :-
     \+ talked_noticed(shady_dealer),
@@ -442,40 +444,31 @@ talk(shady_dealer) :-
     '),
     assert(talked_noticed(shady_dealer)), nl, !.
 
- talk(mechanic) :-
-    talked_noticed(mechanic),
-    given(bait, mechanic),
-    write('
-    Thank you.
-    Here''s your energy source, good to see young people still interacting with old technology.'),
-    assert(at(energy_source, mechanic)),
-    assert(pickupable(energy_source)),
-    take(energy_source), nl, !.
-
-talk(mechanic):-
-    talked_noticed(mechanic),
-    write('Give me strawberry bait and i''ll see what i can do.'), nl, !.
+talk(mechanic) :-
+    \+ wearing_costume,
+    write("Sorry, I don't do business with humans"),
+    nl, !.
 
 talk(mechanic) :-
-    holding(note),
-    write('
-    You ask seller about some energy source needed to power old machinery,
-    You show him a serial number scribbled on an old note with hope that he''ll recognize it.'),
-    write('
-    Oh you''re looking for an energy source?
-    Give me strawberry bait and i''ll see what i can do.
-    '),
-    assert(talked_noticed(mechanic));
-    write('
-    You ask seller about some energy source needed to power old machinery,
-    You wish you''d had this old note with serial number of needed battery.
-    '),
-    write('
-    Oh you''re looking for an energy source?
-    Give me strawberry bait and i''ll see what i can do.
-    '),
-    assert(talked_noticed(mechanic));
-    nl, !.
+    \+ pickupable(energy_source),
+    write("
+    The energy source you're looking for is ancient by now.
+    Bring me something tasty and I'll see what I can do.
+    "),
+    holding(bait),
+    write("
+    /You take out a strawberry bait from your pocket/"), nl,
+    write("
+    How did you get that!? Are you sure about this deal?
+    Anyway here is your energy source. It was a pleasure doing business with you.
+"),
+    retract(holding(bait)),
+    assert(at(energy_source, mechanic)),
+    assert(pickupable(energy_source)),
+    take(energy_source), !.
+
+talk(mechanic) :-
+    \+ pickupable(energy_source).
 
 talk(fancy_jeweler) :-
     write('
@@ -625,8 +618,11 @@ inspect(hole) :-
 
 inspect(chest) :-
     write('
-    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your fishing rod and
-    a fish costume. Someone here was a definitely a creative criminal.
+    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your '),
+    ansi_format([fg(cyan)], 'fishing rod', []),
+    write(' and a fish '),
+    ansi_format([fg(cyan)], 'costume', []),
+    write('. Someone here was a definitely a creative criminal.
     '), nl, !.
 
 inspect(cabinet) :-
@@ -707,6 +703,20 @@ inspect(trash_pile) :-
     Really big pile of trash, bigger that you''ve ever seen.
     You start to wonder how much of water pollution is really human''s dooing, and how much is caused by its rightful inhabitants'), nl, !.
 
+inspect(statue) :-
+    write('
+    At the center, you can see a statue of mighty fish warriors fighting a great shark.
+    Each of them wears a trophy around their neck, which, upon closer inspection,
+    turns out to be a necklace made out of shark''s teeth.
+
+    At the bottom you can see an inscription that says '),
+    ansi_format([bold, fg(magenta)], 'To all fallen to the great shark war', []), nl.
+
+inspect(mechanic) :-
+    pickupable(energy_source),
+    write("You can see him eating your strawberry bait behind a curtain."), nl, !.
+
+
 /* Room descriptions*/
 describe(home) :-
     write('
@@ -765,14 +775,6 @@ describe(streets) :-
     Normal fishy street. There''s a giant statue at the center.
     '), nl.
 
-describe(statue) :-
-    write('
-    At the center, you can see a statue of mighty fish warriors fighting a great shark.
-    Each of them wears a trophy around their neck, which, upon closer inspection,
-    turns out to be a necklace made out of shark''s teeth.
-
-    At the bottom you can see an inscription that says '),
-    ansi_format([bold, fg(magenta)], 'To all fallen to great shark war', []), nl.
 
 describe(market) :-
     write('
@@ -792,15 +794,20 @@ describe(mechanic_shop):-
 %     write('Shop filled with variety of nostalgic smells and sights. They remind you of your home.You can see jars filled with bigos and pierogies, alongside with all sorts of sweets froms your homeland.'), nl.
 
 describe(fish_food_shop) :-
+    % write(' Seemingly normal supermarket, you see food for every fish species you can imagine.')
     write('
-    Seemingly normal supermarket, you see food for every fish species you can imagine.
-    There''s a note written with big red letters '),
-    ansi_format([bold, fg(red)], 'STRAWBERRY BAIT SOLD OUT', []), nl, !.
+    Shop filled with variety of nostalgic smells and sights. They remind you of your home.
+    Apart from regular fish food uou can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.
+    You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species.
+    '), nl,
+    write('
+    There''s a note near the counter written with big red letters '),
+    ansi_format([bold, fg(red)], 'PIEROGIES SOLD OUT', []), nl, !.
 
 describe(jewelery_shop):-
     write('
-    As soon as you walk in you are blinded by enormous amount of shiny gems.
-    In the center stands Betta fish of outstanding beauty.
+    As soon as you walk in you are blinded by an enormous amount of shiny gems.
+    In the center floats a betta fish of outstanding beauty.
     '), nl.
 
 describe(junkyard) :-
