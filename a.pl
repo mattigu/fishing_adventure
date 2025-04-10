@@ -16,11 +16,12 @@
 
 /* equipment */
 equipment :-
-    write('As you search through your pockets you find: '), nl,
+    holding(_),
+    write('As you search through your pockets you find: '), nl, !,
     list_inventory, nl.
 
 equipment :-
-    write('Your pockets are empty.'), nl, !.
+    write('Your pockets are empty.'), nl.
 
 list_inventory :-
     holding(Item),
