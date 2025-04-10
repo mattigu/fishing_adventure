@@ -618,7 +618,7 @@ inspect(cabinet) :-
 
 inspect(tables) :-
     write('
-    The tables haven''t been used it a while. It looks like whoever was here left suddenly.
+    The tables are disorganized, with multiple items knocked over. Whoever was here left suddenly.
     '), nl, !.
 
 inspect(shelves) :-
@@ -628,7 +628,7 @@ inspect(shelves) :-
 
 inspect(toolbox) :-
     write('
-    Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
+    Inside you find multiple knives, hammers, ropes and other tools. There is blood on one of the knives.
     '), nl, !.
 
 inspect(mechanic) :-
