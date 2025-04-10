@@ -118,7 +118,7 @@ w :- go(w).
 u :- go(u).
 
 d :- go(d).
-
+/* Debug functions
 move(Location) :-
     i_am_at(Current),
     retract(i_am_at(Current)),
@@ -129,6 +129,8 @@ skip :-
     assert(holding(energy_source)),
     assert(holding(lever)),
     assert(holding(rope)).
+    */
+    
 /* This rule tells how to move in a given direction. */
 
 /* This rule tells how to move in a given direction. */
@@ -917,6 +919,7 @@ describe(kings_chambers) :-
     '), nl.
 
 quiz :-
+    i_am_at(kings_chambers),
     write('
     "Let''s start with a simple one shall we?"'), nl,
     question(1, 'What is currently the biggest enemy of fishkind?',
@@ -950,31 +953,20 @@ question(Number, Text, Options, CorrectAnswer) :-
     print_options(Options),
     write('> '),
     read(UserInput),
-    normalize_input(UserInput, Answer),
-    ( member(Answer, [a,b,c,d]) ->
-        ( Answer = CorrectAnswer ->
+    ( member(UserInput, [a,b,c,d]) ->
+        ( UserInput = CorrectAnswer ->
             true ;
             fail_quiz
         )
     ; write('Invalid choice. Try again.'), nl, fail ).
 
-print_options([]).
-print_options([H|T]) :-
-    write(H), nl,
-    print_options(T).
-
-normalize_input(Raw, Lower) :-
-    ( atom(Raw) ->
-        downcase_atom(Raw, Lower)
-    ; string(Raw) ->
-        string_lower(Raw, Str),
-        atom_string(Lower, Str)
-    ; Lower = ''
-    ).
+print_options(Options) :-
+    forall(member(Opt, Options), (write(Opt), nl)).
 
 fail_quiz :-
     nl,
-    write('The court gasps. The King slams his trident. "Wrong."
+    write('
+    The court gasps. The King slams his trident. "Wrong."
     You have just forfeited you final chance at salvation.
     The King''s trident starts emanating light. You can feel your body change.
     You can feel your lungs collapsing, holes opening up on your neck. 
