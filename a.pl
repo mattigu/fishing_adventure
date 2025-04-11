@@ -260,7 +260,7 @@ instructions :-
         write('say(What).               -- say/choose something'), nl,
         write('inspect(What).           -- get a closer description'), nl,
         write('use(What, On what).      -- use item on something'), nl,
-        write('use(What)                -- use item'), nl,
+        write('use(What).               -- use item'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
         write('halt.                    -- to end the game and quit.'), nl,
