@@ -15,11 +15,11 @@
     retractall(alive(_)).
 
 
-:- initialization(instructions).
+% :- initialization(instructions).
 
-:- initialization(intro).
+% :- initialization(intro).
 
-:- initialization(look).
+% :- initialization(look).
 /* equipment */
 equipment :-
     holding(_),
@@ -259,7 +259,7 @@ instructions :-
         write('say(What).               -- say/choose something'), nl,
         write('inspect(What).           -- get a closer description'), nl,
         write('use(What, On what).      -- use item on something'), nl,
-        write('use(What, _)             -- use item'), nl,
+        write('use(What)                -- use item'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
         write('halt.                    -- to end the game and quit.'), nl,
@@ -317,24 +317,6 @@ use(cabinet_key, cabinet) :-
     '),
     assert(pickupable(bait)), nl, !.
 
-use(costume, _) :-
-    holding(costume),
-    assert(wearing_costume),
-    write('
-    It'' a tight fit but you manage to put it on.
-    '), !.
-
-use(cake, _) :-
-    holding(cake),
-    write('
-    You start eating the fishiest cake of your life, both literally and metaphorically.
-    You nearly chip your tooth on something hard.
-    It''s a '),
-    ansi_format([fg(cyan)], 'small key.', []), nl,
-    assert(pickupable(cabinet_key)), assert(holding(cabinet_key)), nl,
-    write('You got a'),
-    ansi_format([bold, fg(cyan)], ' cabinet_key', []), nl, !.
-
 use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
     \+ talked_noticed(lever),
@@ -345,7 +327,7 @@ use(fishing_rod, trash_pile) :-
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
     \+ pickupable(lever),
-    maybe -> write('The hook perfectly wraps around.'), assert(pickupable(lever)), take(lever), !;
+    maybe -> write('The hook perfectly wraps around the lever and you pull it down.'), assert(pickupable(lever)), take(lever), !;
     usable(fishing_rod, trash_pile),
     talked_noticed(lever),
     \+ pickupable(lever),
@@ -353,7 +335,30 @@ use(fishing_rod, trash_pile) :-
     nl, !.
 
 use(_, _) :-
-    write('Can''t use that here').
+    write('Can''t use that here.').
+
+use(costume) :-
+    holding(costume),
+    \+ wearing_costume,
+    assert(wearing_costume),
+    write('
+    It'' a tight fit but you manage to put it on.
+    '), !.
+
+use(cake) :-
+    holding(cake),
+    retract(holding(cake)),
+    write('
+    You start eating the fishiest cake of your life, both literally and metaphorically.
+    You nearly chip your tooth on something hard.
+    It''s a '),
+    ansi_format([fg(cyan)], 'small key.', []), nl,
+    assert(pickupable(cabinet_key)), assert(holding(cabinet_key)), nl,
+    write('You got a'),
+    ansi_format([bold, fg(cyan)], ' cabinet_key', []), nl, !.
+
+use(_) :-
+    write('Can''t use that.').
 
 /* Paths */
 path(home, n, lake).
@@ -628,7 +633,7 @@ inspect(guard) :-
 
 inspect(guard) :-
     write('
-    It seems to be a pufferfish warrior. You wonder how large he gets when in fighting.
+    It seems to be a pufferfish warrior. You wonder how large he gets when fighting.
     A key hangs on his fin. He seems very anxious, maybe you could say something to distract him.
     '), nl, !.
 
@@ -743,7 +748,9 @@ inspect(shelves) :-
 
 inspect(toolbox) :-
     write('
-    Inside you find multiple knives, hammers, ropes and other tools. There is blood on one of the knives.
+    Inside you find multiple knives, hammers, '),
+    ansi_format([fg(cyan)], 'ropes ', []),
+    write('and other tools. There is blood on one of the knives.
     '), nl, !.
 
 inspect(mechanic) :-
@@ -751,14 +758,14 @@ inspect(mechanic) :-
     Really strong fish.
     As you look closer you notice his muscles moving under his skin with every subtle move.
     He has tools sticking out of his belt.
-    ').
+    '), nl, !.
 
 inspect(fancy_jeweler) :-
     write('
     Very shiny fish.
     He constantly eyes you up and down as if you''re here to steal his goods.
     He looks very pretentious with some gold scales implants and ton of jewelery on himself.
-    '), nl.
+    '), nl, !.
 
 inspect(shady_dealer) :-
     write('
