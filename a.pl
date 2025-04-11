@@ -130,7 +130,7 @@ skip :-
     assert(holding(lever)),
     assert(holding(rope)).
     */
-    
+
 /* This rule tells how to move in a given direction. */
 
 /* This rule tells how to move in a given direction. */
@@ -162,7 +162,7 @@ go(n) :-
     You will not be going fishing for a good while.
     THE END - Elevator ending'), nl,
                             halt
-                            ;   
+                            ;
                             write(
     'You start trembling, why was this guard here? Why now of all times?
     The guard is staring holes through you and finally yells out:
@@ -172,7 +172,7 @@ go(n) :-
                             assert(i_am_at(kings_chambers)),
                             !, look
                         )
-        ;  
+        ;
         retract(i_am_at(outskirts)),
         assert(i_am_at(elevator_room))
     ), !.
@@ -538,7 +538,7 @@ talk(king) :-
     write('
     "Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you''re trying to escape as well?
     HA, well it''s time to stop your little charade!"
-    You start pleading to the king that you had no idea that fish were sentient,  had families and communities. 
+    You start pleading to the king that you had no idea that fish were sentient,  had families and communities.
     "My eyes have been opened! I''ve learned so much since coming here! I would never kill fish again!
     "Oh?" -the King grunts "Let''s put that to the test then, I''ll ask you three questions, miss even one, and you won''t like what happens next!"
     You have just been given a once in a lifetime chance, don''t mess it up.
@@ -890,7 +890,7 @@ describe(fish_food_shop) :-
     '), nl,
     write('
     There''s a note near the counter written with big red letters '),
-    ansi_format([bold, fg(red)], 'PIEROGIES SOLD OUT', []), nl, !.
+    ansi_format([bold, fg(red)], 'STRAWBERRY BAIT SOLD OUT', []), nl, !.
 
 describe(jewelery_shop):-
     write('
@@ -907,9 +907,9 @@ describe(junkyard) :-
 
 describe(elevator) :-
     write('
-    You come closer to check out the out of place elevator, it has seen better days, that''s for sure. 
+    You come closer to check out the out of place elevator, it has seen better days, that''s for sure.
     You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?
-    Then it strikes you, sneaking about through the kingdom gained you some precious information. 
+    Then it strikes you, sneaking about through the kingdom gained you some precious information.
     You recognize the elevator as ancient means of transportation that leads to the surface!
     Upon closer examination you notice that mainly the energy source, the lever and the rope are missing.
     Maybe there actually is a way to fix this thing?
@@ -918,7 +918,7 @@ describe(elevator) :-
 
 describe(outskirts) :-
     write('
-    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years. 
+    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years.
     In the distance you notice a small cottage that stands out in the middle of the nothingness.
     '), nl.
 
@@ -926,7 +926,7 @@ describe(outskirts) :-
 describe(elevator_room) :-
     write('
     You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.
-    You''re ready to turn back, but something catches your eye ... an elevator? 
+    You''re ready to turn back, but something catches your eye ... an elevator?
     '), nl.
 
 
@@ -945,11 +945,11 @@ quiz :-
     question(1, 'What is currently the biggest enemy of fishkind?',
         ['a) Octopuses', 'b) Starfish', 'c) Birds', 'd) Sharks'], d),
     write('
-    "Now let''s see how much attention you''ve paid to our locals..."'), nl, 
+    "Now let''s see how much attention you''ve paid to our locals..."'), nl,
     question(2, 'What is fishkind''s favorite bait flavor?',
         ['a) Seaweed', 'b) Banana', 'c) Strawberry', 'd) Apple'], c),
     write('
-    "Now lastly, something about our history..."'), nl, 
+    "Now lastly, something about our history..."'), nl,
     question(3, 'What symbol do fishkind heroes and warriors wear??',
         ['a) A Coral Cane', 'b) A Seaweed Crown', 'c) Mantle', 'd) A Sharktooth necklace'], d),
     write('
@@ -989,7 +989,7 @@ fail_quiz :-
     The court gasps. The King slams his trident. "Wrong."
     You have just forfeited you final chance at salvation.
     The King''s trident starts emanating light. You can feel your body change.
-    You can feel your lungs collapsing, holes opening up on your neck. 
+    You can feel your lungs collapsing, holes opening up on your neck.
     You lose your fingers and feet. You have now become a fish.
     "How does it feel becoming something you''ve hunted for so long! Enjoy the rest of your life in this kingdom!"
     You have lost, there is nothing to do now but spend the rest of your life as a fish..."
