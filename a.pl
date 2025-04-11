@@ -15,11 +15,11 @@
     retractall(alive(_)).
 
 
-% :- initialization(instructions).
+:- initialization(instructions).
 
-% :- initialization(intro).
+:- initialization(intro).
 
-% :- initialization(look).
+:- initialization(look).
 /* equipment */
 equipment :-
     holding(_),
@@ -174,7 +174,8 @@ go(n) :-
                         )
         ;
         retract(i_am_at(outskirts)),
-        assert(i_am_at(elevator_room))
+        assert(i_am_at(elevator_room)),
+        look
     ), !.
 
 
@@ -414,7 +415,6 @@ path(elevator_room, s, outskirts).
 path(elevator_room, n, elevator).
 path(elevator, s, elevator_room).
 
-path(elevator, u, outside).
 
 /* Pickupables*/
 pickupable(fishing_rod).
