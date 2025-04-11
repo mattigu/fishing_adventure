@@ -204,12 +204,13 @@ instructions :-
         write('drop(Object).            -- to put down an object.'), nl,
         write('look.                    -- to look around you again.'), nl,
         write('talk(Who).               -- talk to someone'), nl,
-        write('say(What)                -- say/choose something'), nl,
+        write('say(What).               -- say/choose something'), nl,
         write('inspect(What).           -- get a closer description'), nl,
-        write('use(What, On what)       -- use item on something'), nl,
+        write('use(What, On what).      -- use item on something'), nl,
+        write('use(What, _)             -- use item'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
-        write('give(What, To whom)      -- to give an item to a person '), nl,
+        write('give(What, To whom).     -- to give an item to a person '), nl,
         write('halt.                    -- to end the game and quit.'), nl,
         nl.
 
@@ -450,6 +451,13 @@ talk(mechanic) :-
     nl, !.
 
 talk(mechanic) :-
+    \+ talked_noticed(schema),
+    \+ talked_noticed(note),
+    write('
+    Welcome, what could i do for you?
+    '), nl, !.
+
+talk(mechanic) :-
     \+ pickupable(energy_source),
     write("
     The energy source you're looking for is ancient by now.
@@ -465,10 +473,10 @@ talk(mechanic) :-
     retract(holding(bait)),
     assert(at(energy_source, mechanic)),
     assert(pickupable(energy_source)),
-    take(energy_source), !.
+    take(energy_source), nl, !.
 
 talk(mechanic) :-
-    \+ pickupable(energy_source).
+    \+ pickupable(energy_source), !.
 
 talk(fancy_jeweler) :-
     write('
@@ -580,6 +588,16 @@ inspect(painting) :-
     '), nl, !.
 
 inspect(skeleton) :-
+    holding(note),
+    holding(schema),
+    write('
+    It''s a human skeleton.
+    It seems to be have been laying here for a while.
+    It has rusty helmet that''s stuck to its head.
+    You wonder how he ended up down here.
+    '), nl, !.
+
+inspect(skeleton) :-
     i_am_at(abandoned_cell),
     assert(pickupable(note)),
     assert(pickupable(schema)),
@@ -594,11 +612,13 @@ inspect(skeleton) :-
     write(' stuck in it''s stomach'), nl, !.
 
 inspect(schema) :-
+    assert(talked_noticed(schema)),
     write('
     It''s a schema of an ancient elevator that leads to the surface.
     There are some parts marked with red circles, maybe a note can explain what they mean.'), nl, !.
 
 inspect(note) :-
+    assert(talked_noticed(note)),
     write('
     I cannot escape them they''ll catch me soon, to whoever finds this note,
     here are parts needed to fix the elevator:
