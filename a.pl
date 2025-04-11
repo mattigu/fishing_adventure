@@ -262,7 +262,6 @@ instructions :-
         write('use(What, _)             -- use item'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
-        write('give(What, To whom).     -- to give an item to a person '), nl,
         write('halt.                    -- to end the game and quit.'), nl,
         nl.
 
@@ -326,6 +325,7 @@ use(costume, _) :-
     '), !.
 
 use(cake, _) :-
+    holding(cake),
     write('
     You start eating the fishiest cake of your life, both literally and metaphorically.
     You nearly chip your tooth on something hard.
@@ -672,7 +672,6 @@ inspect(skeleton) :-
     '), nl, !.
 
 inspect(skeleton) :-
-    i_am_at(abandoned_cell),
     assert(pickupable(note)),
     assert(pickupable(schema)),
     write('
@@ -707,8 +706,6 @@ inspect(hole) :-
     Something is shining deep inside, but you can''t reach it.
     '), nl, !.
 
-% inspect(cake) :-
-%     write('The cake is a lie.'), nl, !.
 
 inspect(chest) :-
     write('
@@ -727,7 +724,6 @@ inspect(cabinet) :-
     nl, !.
 
 inspect(cabinet) :-
-    % assert(pickupable(bait)),
     pickupable(bait),
     write('
     The fancy cabinet is filled with your strawberry flavoured '),
