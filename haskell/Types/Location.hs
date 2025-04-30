@@ -9,8 +9,9 @@ data Location = Location {
     locDescription :: String,
     paths :: Map.Map String Location,
     items :: [Item]
+    -- npcs :: [Person]
 }
-
+-- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = locDescription loc
 

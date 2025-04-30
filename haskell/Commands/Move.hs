@@ -3,8 +3,6 @@ module Commands.Move where
 import Types.State
 import Types.Location
 
-import Utils.Describe
-
 import qualified Data.Map as Map
 
 go :: String -> State -> IO State
@@ -12,12 +10,12 @@ go direction state = do
     case targetLocation of
         Just targetLocation -> do
             print(targetLocation)
-            return state {i_am_at = targetLocation}
+            return state {currentLocation = targetLocation}
 
         Nothing -> do
-            putStr "Can''t go that way"
+            putStr "Can''t go that way\n"
             return state
 
     where
-        currentLocation = i_am_at state
-        targetLocation = Map.lookup direction (paths currentLocation)
+        startLocation = currentLocation state
+        targetLocation = Map.lookup direction (paths startLocation)
