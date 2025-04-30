@@ -1,0 +1,62 @@
+module Main where
+
+-- Polecam "runhaskell Main.hs" do włączenia
+
+import Commands.Move
+import Types.State
+
+introductionText = [
+    "Introduction"
+    ]
+
+instructionsText = [
+    "Available commands are:",
+    "",
+    "instructions  -- to see these instructions.",
+    "quit          -- to end the game and quit.",
+    ""
+    ]
+
+-- print strings from list in separate lines
+printLines :: [String] -> IO ()
+printLines xs = putStr (unlines xs)
+
+printIntroduction = printLines introductionText
+printInstructions = printLines instructionsText
+
+readCommand :: IO [String]
+readCommand = do
+    putStr "> "
+    xs <- getLine
+    return (words xs)
+
+
+-- note that the game loop may take the game state as
+-- an argument, eg. gameLoop :: State -> IO ()
+gameLoop :: State -> IO ()
+gameLoop state = do
+    cmd <- readCommand
+    case cmd of
+        ["instructions"] -> do
+            printInstructions
+            gameLoop state
+
+        [direction] | elem direction ["w", "e", "s", "n", "u", "d"] -> do
+            newState <- go direction state
+            gameLoop newState
+
+        ["quit"] -> do
+            return ()
+
+        _ -> do
+            printLines ["Unknown command.", ""]
+            gameLoop state
+
+
+
+main = do
+    printIntroduction
+    printInstructions
+    state <- initState
+    gameLoop state
+
