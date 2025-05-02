@@ -9,7 +9,7 @@ import qualified Data.Coerce as Coerce
 newtype Inventory = Inventory (Set.Set Item)
 
 instance Show Inventory where
-    show (Inventory items) = unlines (map itemName $ Set.toList items)
+    show (Inventory items) = unlines (map (\item -> "- " ++ itemName item) (Set.toList items))
 
 -- Makes Inventory add/delete methods equivalent to set methods
 addItem :: Item -> Inventory -> Inventory
