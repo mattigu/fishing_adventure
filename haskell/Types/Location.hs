@@ -1,5 +1,5 @@
 module Types.Location where
-
+-- DON'T COPY OVER NEW ROOM DESCRIPTIONS AS I MIGHT CHANGE THE FORMATTING LATER
 import Types.Item
 
 import qualified Data.Map as Map
@@ -7,17 +7,20 @@ import qualified Data.Map as Map
 data Location = Location {
     locName :: String,
     locDescription :: String,
-    paths :: Map.Map String Location,
-    items :: [Item]
+    paths :: Map.Map String Location
+    -- items :: [Item]
     -- npcs :: [Person]
 }
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = locDescription loc
 
+-- Descriptions should be changed to [String] which uses print lines to avoid using \n\
+-- They could also be a separate type to help with coloring
+
 home :: Location
 home = Location {
-    locName = "home",
+    locName = "Home",
     paths =
         Map.fromList
             [
@@ -29,7 +32,7 @@ home = Location {
 
 lake :: Location
 lake = Location {
-    locName = "lake",
+    locName = "Lake",
     paths =
         Map.fromList
             [
@@ -42,7 +45,7 @@ lake = Location {
 
 cell :: Location
 cell = Location {
-    locName = "cell",
+    locName = "Cell",
     paths =
         Map.fromList
             [],
@@ -52,7 +55,7 @@ cell = Location {
 
 prison_corridor :: Location
 prison_corridor = Location {
-    locName = "prison_corridor",
+    locName = "Prison corridor",
     paths =
         Map.fromList
             [
@@ -66,7 +69,7 @@ prison_corridor = Location {
 
 abandoned_cell :: Location
 abandoned_cell = Location {
-    locName = "abandoned_cell",
+    locName = "Abandoned cell",
     paths =
         Map.fromList
             [
@@ -79,7 +82,7 @@ abandoned_cell = Location {
 
 staircase :: Location
 staircase = Location {
-    locName = "staircase",
+    locName = "Staircase",
     paths =
         Map.fromList
             [
@@ -91,7 +94,7 @@ staircase = Location {
 
 hall :: Location
 hall = Location {
-    locName = "hall",
+    locName = "Hall",
     paths =
         Map.fromList
             [
@@ -107,7 +110,7 @@ hall = Location {
 
 kitchen :: Location
 kitchen = Location {
-    locName = "kitchen",
+    locName = "Kitchen",
     paths =
         Map.fromList
             [
@@ -119,7 +122,7 @@ kitchen = Location {
 
 streets :: Location
 streets = Location {
-    locName = "streets",
+    locName = "Streets",
     paths =
         Map.fromList
             [
