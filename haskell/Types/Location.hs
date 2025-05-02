@@ -18,11 +18,15 @@ data Location = Location {
 instance Show Location where
     show loc = locDescription loc
 
-
+-- Do equivalent for npcs
 isItemInLocation :: Item -> Location -> Bool
 isItemInLocation item location =
     Set.member item (items location)
--- Do equivalent for npcs
+
+deleteItemFromLocation :: Item -> Location -> Set.Set Item
+deleteItemFromLocation item location =
+    Set.delete item (items location)
+
 
 -- Descriptions should be changed to [String] which uses print lines to avoid using \n\
 -- They could also be a separate type to help with coloring
@@ -35,7 +39,7 @@ home = Location {
             [
                 ("n", lake)
             ],
-    items = Set.fromList [],
+    items = Set.fromList [fishing_rod],
     objects = Set.fromList [],
     locDescription = "Your cosy home. It''s warm inside, you wish you could stay here longer, \n\
     \but you need to get going soon. Outside you see the sun rising over the lake."
