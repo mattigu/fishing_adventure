@@ -12,8 +12,9 @@ introductionText = [
 instructionsText = [
     "Available commands are:",
     "",
-    "instructions  -- to see these instructions.",
-    "quit          -- to end the game and quit.",
+    "instructions   -- to see these instructions.",
+    "quit           -- to end the game and quit.",
+    "look           -- look around again",
     ""
     ]
 
@@ -44,6 +45,10 @@ gameLoop state = do
         [direction] | elem direction ["w", "e", "s", "n", "u", "d"] -> do
             newState <- go direction state
             gameLoop newState
+
+        ["look"] -> do
+            look state
+            gameLoop state
 
         ["quit"] -> do
             return ()
