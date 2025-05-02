@@ -2,7 +2,7 @@ module Main where
 
 -- Polecam "runhaskell Main.hs" do włączenia
 
-import Commands.Move
+import Commands
 import Types.State
 
 introductionText = [
