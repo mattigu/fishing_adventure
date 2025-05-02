@@ -13,8 +13,10 @@ instructionsText = [
     "Available commands are:",
     "",
     "instructions   -- to see these instructions.",
-    "quit           -- to end the game and quit.",
+    "take X         -- take item X",
+    "inventory      -- to see your inventory.",
     "look           -- look around again",
+    "quit           -- to end the game and quit.",
     ""
     ]
 
@@ -38,16 +40,24 @@ gameLoop :: State -> IO ()
 gameLoop state = do
     cmd <- readCommand
     case cmd of
-        ["instructions"] -> do
-            printInstructions
-            gameLoop state
-
         [direction] | elem direction ["w", "e", "s", "n", "u", "d"] -> do
             newState <- go direction state
             gameLoop newState
 
+        ("take" : name) -> do
+            newState <- takeItem (unwords name) state
+            gameLoop newState
+
         ["look"] -> do
             look state
+            gameLoop state
+
+        ["inventory"] -> do
+            showInventory state
+            gameLoop state
+
+        ["instructions"] -> do
+            printInstructions
             gameLoop state
 
         ["quit"] -> do
