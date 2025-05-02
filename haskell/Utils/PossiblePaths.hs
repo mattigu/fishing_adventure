@@ -8,7 +8,7 @@ import qualified Data.Map as Map
 possiblePaths :: State -> IO ()
 possiblePaths state = do
     putStrLn("Possible paths:")
-    mapM_ printRow (Map.toList $ currentLocationPaths)
+    mapM_ printRow (Map.toList currentLocationPaths)
 
     where
         currentLocationPaths = paths $ currentLocation state
