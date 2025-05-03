@@ -23,9 +23,9 @@ isItemInLocation :: Item -> Location -> Bool
 isItemInLocation item location =
     Set.member item (items location)
 
-deleteItemFromLocation :: Item -> Location -> Set.Set Item
+deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =
-    Set.delete item (items location)
+    location {items = Set.delete item (items location)}
 
 
 -- Descriptions should be changed to [String] which uses print lines to avoid using \n\

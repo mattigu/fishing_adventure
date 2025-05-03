@@ -8,16 +8,21 @@ import Types.Inventory
 import qualified Data.Map as Map
 
 takeItem :: String -> State -> IO State
-takeItem name state = do
+takeItem name state =
     case item of
-        Just item | isItemInLocation item here -> do
-            let updatedInventory = deleteItemFromLocation item here
+        Just item | isItemInLocation item here && isVisible item -> do
+            let updatedLocation = deleteItemFromLocation item here
             let updatedInventory = addItem item inv
             putStrLn $ "Picked up " ++ name
-            return state {inventory = updatedInventory}
+            let updatedState = updateLocations updatedLocation state
+            return updatedState {currentLocation = updatedLocation, inventory = updatedInventory}
+
+        Just _ -> do
+            putStrLn "Item is not here"
+            return state
 
         Nothing -> do
-            putStrLn "Can't pick that up"
+            putStrLn "Item doesn't exist"
             return state
 
     where
