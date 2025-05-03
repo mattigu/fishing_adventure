@@ -32,3 +32,11 @@ initState = do
         nameToItem = Map.fromList $ map (\item -> (itemName item, item)) items,
         nameToObject = Map.fromList $ map (\object -> (objectName object, object)) objects
     }
+
+-- Updates the nameToLocation map with a location after taking an item
+updateLocations :: Location -> State -> State
+updateLocations newLocation state =
+    state{nameToLocation = newNameToLocation}
+    where
+        name = locName newLocation
+        newNameToLocation = Map.insert name newLocation (nameToLocation state)
