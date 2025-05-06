@@ -4,13 +4,14 @@ import Types.State
 import Types.Location
 import Types.Item
 import Types.Inventory
+import Types.WorldEntity
 
 import qualified Data.Map as Map
 
 takeItem :: String -> State -> IO State
 takeItem name state =
     case item of
-        Just item | isItemInLocation item here && isVisible item -> do
+        Just item | isEntityInLocation item here && isVisible item -> do
             let updatedLocation = deleteItemFromLocation item here
             let updatedInventory = addItem item inv
             putStrLn $ "Picked up " ++ name

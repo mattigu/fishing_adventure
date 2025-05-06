@@ -12,16 +12,11 @@ data Location = Location {
     paths :: Map.Map String Location,
     items :: Set.Set Item,
     objects :: Set.Set Object
-    -- npcs :: [Person]
+    -- npcs :: Set.Set NPC
 }
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = locDescription loc
-
--- Do equivalent for npcs
-isItemInLocation :: Item -> Location -> Bool
-isItemInLocation item location =
-    Set.member item (items location)
 
 deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =

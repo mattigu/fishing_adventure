@@ -3,7 +3,8 @@ module Types (
   module Types.Location,
   module Types.State,
   module Types.Inventory,
-  module Types.Object
+  module Types.Object,
+  module Types.WorldEntity
 ) where
 
     import Types.Item
@@ -11,3 +12,4 @@ module Types (
     import Types.State
     import Types.Inventory
     import Types.Object
+    import Types.WorldEntity
