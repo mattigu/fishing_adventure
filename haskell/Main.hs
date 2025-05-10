@@ -4,6 +4,7 @@ module Main where
 
 import Commands
 import Types.State
+import Utils.SplitAtWord
 
 introductionText = [
     "Introduction"
@@ -50,6 +51,15 @@ gameLoop state = do
 
         ["look"] -> do
             look state
+            gameLoop state
+
+        ("use" : xs) -> do
+            case splitAtWord "on" xs of
+                (before, []) -> do -- no word "on" - use on single item
+                    print(unwords before)
+                (before, after) -> do
+                    print(unwords before)
+                    print(unwords after)
             gameLoop state
 
         ["inventory"] -> do
