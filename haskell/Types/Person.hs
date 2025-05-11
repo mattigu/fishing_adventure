@@ -28,3 +28,12 @@ king = Person {
     personName = "king",
     personDescription = ["king"]
 }
+
+shady_dealer :: Person
+shady_dealer = Person {
+    personName = "shady dealer",
+    personDescription = [
+    "Looking at this fish gives you feeling of uneasiness.",
+    "She has wide uncanny smile and smears of what seems to be cake on her face.",
+    "You begin to wonder if the food is fish''s or from fish."]
+}

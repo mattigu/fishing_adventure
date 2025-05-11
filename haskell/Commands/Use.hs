@@ -48,9 +48,25 @@ useItemOn "fishing rod" "water" state = do
     printLines text
     return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state}
 
+useItemOn "cabinet key" "cabinet" state = do
+    let text = ["a"]
+    printLines text
+    return state
+
 useItemOn name obj state = do
     putStrLn $ name ++ obj
     return state
 
 useItem :: String -> State -> IO State
+useItem "cake" state = do
+    let text = [
+            "",
+            "You start eating the fishiest cake of your life, both literally and metaphorically.",
+            "You nearly chip your tooth on something hard.",
+            "",
+            "It's a cabinet key.",
+            "You pick it up."]
+    printLines text
+    return state{ inventory = addItem cabinet_key $ deleteItem cake $ inventory state}
+
 useItem item state = do return state

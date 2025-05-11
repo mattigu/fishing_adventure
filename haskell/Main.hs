@@ -72,8 +72,8 @@ gameLoop state = do
             gameLoop state
 
         ("talk" : name) -> do
-            talk (unwords name) state
-            gameLoop state
+            newState <- talk (unwords name) state
+            gameLoop newState
 
         ("inspect" : name) -> do
             inspect (unwords name) state

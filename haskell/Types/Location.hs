@@ -172,9 +172,9 @@ fish_food_shop = Location {
             [
                 ("e", market)
             ],
-    items = Set.fromList [],
+    items = Set.fromList [cake],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [shady_dealer],
     locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
     "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
     "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."

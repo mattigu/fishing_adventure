@@ -71,3 +71,10 @@ lever = Item {
     itemDescription = ["Your trusty fishing rod. You''ll need it today."],
     isVisible = True
 }
+
+cake :: Item
+cake = Item {
+    itemName = "cake",
+    itemDescription = ["cake"],
+    isVisible = False
+}

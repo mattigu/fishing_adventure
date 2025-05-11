@@ -5,6 +5,9 @@ import Types.Location
 import Types.Person
 import Types.WorldEntity
 import Utils.Quiz
+import Utils.PrintUtils
+import Types.Item
+import Types.Inventory
 import qualified Data.Map as Map
 
 talk :: String -> State -> IO State
@@ -12,8 +15,8 @@ talk name state =
     case person of
         Just person | isEntityInLocation person currLoc -> do
             putStrLn $ "Talking to " ++ name
-            talkWith name state
-            return state
+            newState <- talkWith name state
+            return newState
         Just _ -> do
             putStrLn $ "Can't talk"
             return state
@@ -35,6 +38,33 @@ talkWith "king" state = do
     quiz
 
     return state
+
+talkWith "shady dealer" state = do
+    let inv = inventory state
+    if isInInventory cake inv || isInInventory cabinet_key inv then do
+        printLines ["You've got what you wanted now go"]
+        return state
+    else do
+        let text = [
+                "Hello my dear, *looks at you as if she'd like to eat you whole* would you like some cake?"]
+        printLines text
+        answer <- askYesNo
+
+        if answer == "yes" then do
+            printLines [
+                    "'Yes' you say with a bit shaky voice",
+                    "'enjoy your cake >:)' she says"]
+            return state{ inventory = addItem cake $ inventory state}
+        else do
+            if answer == "no" then do
+                printLines [
+                    "'No' you say with firm voice.",
+                    "'Such a shame. You don't know what you're missing out on.' she responds.",
+                    "'If you'll ever change your mind you know where to find me' she adds after a little break."]
+                return state
+            else do
+            return state
+
 
 kingdialogue :: [String]
 kingdialogue =
