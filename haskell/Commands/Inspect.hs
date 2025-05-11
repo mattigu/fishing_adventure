@@ -19,6 +19,10 @@ inspect name state
     isEntityInLocation obj here =
     print(obj)
 
+  | Just per <- Map.lookup name (nameToPerson state),
+    isEntityInLocation per here =
+    print(per)
+
   | Map.member name (nameToItem state) || Map.member name (nameToObject state) =
       putStrLn "You can't see that here."
 

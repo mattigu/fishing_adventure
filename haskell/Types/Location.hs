@@ -36,7 +36,7 @@ home = Location {
             ],
     items = Set.fromList [fishing_rod],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [cat],
     locDescription = [
     "Your cosy home. It''s warm inside, you wish you could stay here longer",
     "but you need to get going soon. Outside you see the sun rising over the lake."]

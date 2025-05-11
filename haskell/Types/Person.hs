@@ -5,6 +5,10 @@ data Person = Person {
     personDescription :: [String]
 } deriving (Eq, Ord)
 
+
+instance Show Person where
+    show person = unlines $ personDescription person
+
 cat :: Person
 cat = Person {
     personName = "cat",
