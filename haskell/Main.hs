@@ -61,8 +61,11 @@ gameLoop state = do
             gameLoop state
 
         ["use", name, smth] -> do
-            putStrLn $ "Use"
             use name smth state
+            gameLoop state
+
+        ["talk", name] -> do
+            talk name state
             gameLoop state
 
         ["quit"] -> do

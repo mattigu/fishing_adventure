@@ -4,6 +4,7 @@ import Types.Inventory
 import Types.Item
 import Types.Location
 import Types.Object
+import Types.Person
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -13,7 +14,8 @@ data State = State {
     inventory :: Inventory,
     nameToLocation :: Map.Map String Location,
     nameToItem :: Map.Map String Item,
-    nameToObject :: Map.Map String Object
+    nameToObject :: Map.Map String Object,
+    nameToPerson :: Map.Map String Person
 }
 
 initState :: IO State
@@ -24,13 +26,15 @@ initState = do
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
     let items = [fishing_rod]
     let objects = [water]
+    let persons = [cat]
 
     return State {
         currentLocation = startLocation,
         inventory = Inventory Set.empty,
         nameToLocation = Map.fromList $ map (\loc -> (locName loc, loc)) locations,
         nameToItem = Map.fromList $ map (\item -> (itemName item, item)) items,
-        nameToObject = Map.fromList $ map (\object -> (objectName object, object)) objects
+        nameToObject = Map.fromList $ map (\object -> (objectName object, object)) objects,
+        nameToPerson = Map.fromList $ map (\person -> (personName person, person)) persons
     }
 
 -- Updates the nameToLocation map with a location after taking an item
