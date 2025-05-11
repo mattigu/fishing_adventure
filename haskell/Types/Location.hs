@@ -13,15 +13,15 @@ data Location = Location {
     locName :: String,
     locDescription :: [String],
     paths :: Map.Map String String,
-    items :: Set.Set Item,
-    objects :: Set.Set Object,
-    persons :: Set.Set Person
+    items :: Set.Set String,
+    objects :: Set.Set String,
+    persons :: Set.Set String
 }
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = unlines $ locDescription loc
 
-deleteItemFromLocation :: Item -> Location -> Location
+deleteItemFromLocation :: String -> Location -> Location
 deleteItemFromLocation item location =
     location {items = Set.delete item (items location)}
 
@@ -39,9 +39,9 @@ home = Location {
             [
                 ("n", locName lake)
             ],
-    items = Set.fromList [fishing_rod],
-    objects = Set.fromList [],
-    persons = Set.fromList [cat],
+    items = Set.fromList $ map itemName[fishing_rod],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [cat],
     locDescription = [
     "Your cosy home. It''s warm inside, you wish you could stay here longer",
     "but you need to get going soon. Outside you see the sun rising over the lake."]
@@ -55,9 +55,9 @@ lake = Location {
             [
                 ("s",locName home)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [water],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [water],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "The lake is peaceful at this hour. The water is crystal clear.",
     "You hear a faint sound of the waves crashing and birds chirping."]
@@ -69,9 +69,9 @@ cell = Location {
     paths =
         Map.fromList
             [],
-    items = Set.fromList [],
-    objects = Set.fromList [door, painting],
-    persons = Set.fromList [guard],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [door, painting],
+    persons = Set.fromList $ map personName [guard],
     locDescription = [
     "A damp underwater cell. You hear muffled echoes filling the silence.",
     "Behind the bars stands, or rather swims, a guard."]
@@ -87,9 +87,9 @@ prison_corridor = Location {
                 ("s", locName cell),
                 ("w", locName staircase)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [historical_painting],
-    persons = Set.fromList [guard],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [historical_painting],
+    persons = Set.fromList $ map personName [guard],
     locDescription = [
     "The guard is firmly stuck in the narrow corridor.",
     "There is a cell north and a door to your west."]
@@ -103,9 +103,9 @@ abandoned_cell = Location {
             [
                 ("s", locName prison_corridor)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [hole],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [hole],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "The door to this cell are demolished as if something big crashed into them.",
     "It explains why it''s out of use and open. There is a human skeleton near the wall.",
@@ -121,9 +121,9 @@ staircase = Location {
                 ("e", locName prison_corridor),
                 ("u", locName hall)
             ],
-    items = Set.fromList [fish_costume],
-    objects = Set.fromList [chest],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [fish_costume],
+    objects = Set.fromList $ map objectName [chest],
+    persons = Set.fromList $ map personName [],
     locDescription = [
         "A staircase. It continues further up than you can see."]
 }
@@ -137,9 +137,9 @@ hall = Location {
                 ("d", locName staircase),
                 ("e", locName kitchen)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "A grand hall. You stand on a red carpet in a luxurious, brightly lit room.",
     "The walls are filled with multiple pictures of who you assume to be previous kings.",
@@ -157,9 +157,9 @@ kitchen = Location {
                 ("w", locName hall),
                 ("n", locName streets)
             ],
-    items = Set.fromList [rope],
-    objects = Set.fromList [shelves, toolbox, tables],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [rope],
+    objects = Set.fromList $ map objectName [shelves, toolbox, tables],
+    persons = Set.fromList $ map personName [],
     locDescription = [
         "An empty kitchen filled with various bugs, worms and other yummy fish food."]
 }
@@ -172,9 +172,9 @@ fish_food_shop = Location {
             [
                 ("e", locName market)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
     "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
     "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
@@ -191,9 +191,9 @@ streets = Location {
                 ("n", locName market),
                 ("e", locName outskirts)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["Normal fishy street. There''s a giant statue at the center."]
 }
 
@@ -208,9 +208,9 @@ market = Location {
                 ("w", locName fish_food_shop),
                 ("e", locName jewelry_shop)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["There are many merchant''s booths filled with a variety of things that you''ve never seen before.",
     "You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.",
     "Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
@@ -225,9 +225,9 @@ mechanic_shop = Location {
             [
                 ("s", locName market)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["It''s a tiny shop filled with gears, tools and heavy machinery.",
     "You can see a variety of batteries on the top shelf behind the seller."
     ]
@@ -241,9 +241,9 @@ jewelry_shop = Location {
             [
                 ("w", locName market)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["As soon as you walk in you are blinded by an enormous amount of shiny gems.",
     "In the center floats a betta fish of outstanding beauty."
     ]
@@ -257,9 +257,9 @@ junkyard = Location {
             [
                 ("e", locName streets)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = ["What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."]
 }
 
@@ -271,9 +271,9 @@ elevator = Location {
             [
                 ("s", locName elevator_room)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "You come closer to check out the out of place elevator, it has seen better days, that''s for sure.",
     "You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?",
@@ -293,9 +293,9 @@ elevator_room = Location {
                 ("n", locName elevator)
 
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.",
     "You''re ready to turn back, but something catches your eye ... an elevator?"
@@ -312,9 +312,9 @@ outskirts = Location {
                 ("w", locName streets)
 
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years.",
     "In the distance you notice a small cottage that stands out in the middle of the nothingness."

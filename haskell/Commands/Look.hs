@@ -10,6 +10,6 @@ look state = do
     possiblePaths state
     putStrLn("")
     putStrLn("You see here:")
-    listEntitys(currentLocation state)
+    listEntitys (currentLocation state) state
 
 
