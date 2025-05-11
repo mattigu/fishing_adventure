@@ -51,7 +51,7 @@ lake = Location {
                 ("s", home)
             ],
     items = Set.fromList [],
-    objects = Set.fromList [],
+    objects = Set.fromList [water],
     persons = Set.fromList [],
     locDescription = [
     "The lake is peaceful at this hour. The water is crystal clear.",
