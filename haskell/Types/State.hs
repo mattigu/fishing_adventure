@@ -24,9 +24,9 @@ initState = do
 
     -- Lists for automatic Map generation
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
-    let items = [fishing_rod]
-    let objects = [water]
-    let persons = [cat]
+    let items = [fishing_rod, cell_key, sharktooth_necklace, fish_costume, strawberry_bait, rope, cabinet_key]
+    let objects = [water, door, painting, historical_painting, chest, tables, shelves, toolbox]
+    let persons = [cat, guard]
 
     return State {
         currentLocation = startLocation,

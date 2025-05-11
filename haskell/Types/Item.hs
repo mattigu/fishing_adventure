@@ -9,6 +9,48 @@ data Item = Item {
 fishing_rod :: Item
 fishing_rod = Item {
     itemName = "fishing rod",
-    itemDescription = [""],
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
     isVisible = True
+}
+
+cell_key :: Item
+cell_key = Item {
+    itemName = "cell key",
+    itemDescription = ["A rusty key."],
+    isVisible = False
+}
+
+fish_costume :: Item
+fish_costume = Item {
+    itemName = "fish costume",
+    itemDescription = [],
+    isVisible = False
+}
+
+sharktooth_necklace :: Item
+sharktooth_necklace = Item {
+    itemName = "sharktooth necklace",
+    itemDescription = [],
+    isVisible = False
+}
+
+cabinet_key :: Item
+cabinet_key = Item {
+    itemName = "cabinet key",
+    itemDescription = [],
+    isVisible = True
+}
+
+strawberry_bait :: Item
+strawberry_bait = Item {
+    itemName = "strawberry bait",
+    itemDescription = ["'I need to buy this stuff more often', you think to yourself."],
+    isVisible = False
+}
+
+rope :: Item
+rope = Item {
+    itemName = "rope",
+    itemDescription = ["Long sturdy rope, perfect for lifting heavy machinery."],
+    isVisible = False
 }

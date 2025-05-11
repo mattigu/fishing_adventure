@@ -1,5 +1,6 @@
 module Types.Object where
 
+import Types.Color
 
 data Object = Object {
     objectName :: String,
@@ -9,11 +10,68 @@ data Object = Object {
 hole :: Object
 hole = Object {
     objectName = "hole",
-    objectDescription = ["hole"]
+    objectDescription = ["Something is shining deep inside, but you can''t reach it."]
 }
 
 water :: Object
 water = Object {
     objectName = "water",
-    objectDescription = ["water"]
+    objectDescription = []
+}
+
+door :: Object
+door = Object {
+    objectName = "door",
+    objectDescription = ["The door is locked. There is a padlock keeping it in place."]
+}
+
+painting :: Object
+painting = Object {
+    objectName = "painting",
+    objectDescription = [
+    "A painting covers the wall outside your cell. You can spot some sharks,",
+    "but you''d have to get closer to see more details."]
+}
+
+historical_painting :: Object
+historical_painting = Object {
+    objectName = "historical painting",
+    objectDescription = [
+    "You take a closer look at the painting.",
+    "A meticulously crafted painting portraying a battle of various fish against sharks.",
+    "The army stands united under the command of the fish prince fighting bravely in the frontlines.",
+    "The day marks a new era in fish history.",
+    "",
+    "The great shark war 1986, Leonardo da Fin-ci."]
+}
+
+chest :: Object
+chest = Object {
+    objectName = "chest",
+    objectDescription = [
+    "A big metal chest. Inside you find what might be the prisoners'' belongings.",
+    "You notice your " ++ colorText Red "fishing rod " ++ "and a " ++ colorText Red "fish costume" ++ ".",
+    "Someone here was a creative criminal."]
+}
+
+tables :: Object
+tables = Object {
+    objectName = "tables",
+    objectDescription = [
+        "The tables are disorganized, with multiple items knocked over. Whoever was here left suddenly."]
+}
+
+shelves :: Object
+shelves = Object {
+    objectName = "shelves",
+    objectDescription = [
+        "Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the lake a few years ago."]
+}
+
+toolbox :: Object
+toolbox = Object {
+    objectName = "toolbox",
+    objectDescription = [
+    "Inside you find multiple knives, hammers, a" ++ colorText Red "rope" ++ "and other tools",
+    "There is blood on one of the knives"]
 }

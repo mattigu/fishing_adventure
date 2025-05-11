@@ -25,6 +25,11 @@ deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =
     location {items = Set.delete item (items location)}
 
+addPath:: (String, Location) -> Location -> Location
+addPath (direction, destination) location =
+    location{
+        paths = Map.insert direction destination $ paths location
+    }
 
 home :: Location
 home = Location {
@@ -36,7 +41,7 @@ home = Location {
             ],
     items = Set.fromList [fishing_rod],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [cat],
     locDescription = [
     "Your cosy home. It''s warm inside, you wish you could stay here longer",
     "but you need to get going soon. Outside you see the sun rising over the lake."]
@@ -64,9 +69,9 @@ cell = Location {
     paths =
         Map.fromList
             [],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList [cell_key],
+    objects = Set.fromList [door, painting],
+    persons = Set.fromList [guard],
     locDescription = [
     "A damp underwater cell. You hear muffled echoes filling the silence.",
     "Behind the bars stands, or rather swims, a guard."]
@@ -83,8 +88,8 @@ prison_corridor = Location {
                 ("w", staircase)
             ],
     items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    objects = Set.fromList [historical_painting],
+    persons = Set.fromList [guard],
     locDescription = [
     "The guard is firmly stuck in the narrow corridor.",
     "There is a cell north and a door to your west."]
@@ -99,7 +104,7 @@ abandoned_cell = Location {
                 ("s", prison_corridor)
             ],
     items = Set.fromList [],
-    objects = Set.fromList [],
+    objects = Set.fromList [hole],
     persons = Set.fromList [],
     locDescription = [
     "The door to this cell are demolished as if something big crashed into them.",
@@ -116,8 +121,8 @@ staircase = Location {
                 ("e", prison_corridor),
                 ("u", hall)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
+    items = Set.fromList [fish_costume],
+    objects = Set.fromList [chest],
     persons = Set.fromList [],
     locDescription = [
         "A staircase. It continues further up than you can see."]
@@ -152,8 +157,8 @@ kitchen = Location {
                 ("w", hall),
                 ("n", streets)
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
+    items = Set.fromList [rope, strawberry_bait],
+    objects = Set.fromList [shelves, toolbox, tables],
     persons = Set.fromList [],
     locDescription = [
         "An empty kitchen filled with various bugs, worms and other yummy fish food."]
