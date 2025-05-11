@@ -5,7 +5,8 @@ module Types (
   module Types.Inventory,
   module Types.Object,
   module Types.WorldEntity,
-  module Types.Person
+  module Types.Person,
+  module Types.Color,
 ) where
 
     import Types.Item
@@ -15,3 +16,4 @@ module Types (
     import Types.Object
     import Types.WorldEntity
     import Types.Person
+    import Types.Color
