@@ -14,11 +14,11 @@ talk name state =
             putStrLn $ "Talking to " ++ name
             talkWith name state
             return state
-        Just _ -> do
-            putStrLn $ "Can't talk"
-            return state
         Nothing -> do
             putStrLn $ "Person doesn't exist"
+            return state
+        _ -> do
+            putStrLn $ "Can't talk"
             return state
     where
         currLoc = currentLocation state

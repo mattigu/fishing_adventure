@@ -15,12 +15,13 @@ go direction state = do
     case targetLocation of
         --  First ending condition
         Just home | not $ isFactTrue WentFishing $ facts state -> do
-            putStr "Are you sure you want to go fishing today"
+            putStrLn "Are you sure you want to go fishing today"
             answer <- askYesNo
             case answer of
                 "yes" -> do
                     putStrLn ""
-                    go "n" state{ facts = addFact WentFishing $ facts state }
+                    newState <- go "n" state{ facts = addFact WentFishing $ facts state }
+                    return newState
                 "no" -> do
                     printLines ["You decide to take a day off and stay home. Nothing unusual happens that day.",
                         "THE END - Lazy ending"]

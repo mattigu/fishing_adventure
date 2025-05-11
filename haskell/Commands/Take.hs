@@ -12,11 +12,12 @@ takeItem :: String -> State -> IO State
 takeItem name state =
     case item of
         Just item | isEntityInLocation item here-> do
-            let updatedLocation = deleteItemFromLocation item here
+            let updatedLocation = deleteFromLocation item here
             let updatedInventory = addItem item inv
             putStrLn $ "Picked up " ++ name
             let updatedState = updateLocations updatedLocation state
-            return updatedState {currentLocation = updatedLocation, inventory = updatedInventory}
+            let finalState = updatedState{currentLocation = updatedLocation, inventory = updatedInventory}
+            return finalState
 
         Just _ -> do
             putStrLn "Item is not here"
@@ -30,5 +31,4 @@ takeItem name state =
         here = currentLocation state
         item = Map.lookup name (nameToItem state)
         inv = inventory state
-
 

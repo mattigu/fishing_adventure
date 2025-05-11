@@ -6,6 +6,7 @@ import Types.Location
 import Types.Object
 import Types.Person
 import Types.Fact
+import Debug.Trace (trace)
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -22,7 +23,7 @@ data State = State {
 
 initState :: IO State
 initState = do
-    let startLocatio = home
+    let startLocation = home
 
     -- Lists for automatic Map generation
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
@@ -31,7 +32,7 @@ initState = do
     let persons = [cat, guard]
 
     return State {
-        currentLocation = startLocatio,
+        currentLocation = startLocation,
         inventory = Inventory Set.empty,
         facts = Facts Set.empty,
         nameToLocation = Map.fromList $ map (\loc -> (locName loc, loc)) locations,
@@ -40,10 +41,27 @@ initState = do
         nameToPerson = Map.fromList $ map (\person -> (personName person, person)) persons
     }
 
+
 -- Updates the nameToLocation map with a location after taking an item
 updateLocations :: Location -> State -> State
 updateLocations newLocation state =
     state{nameToLocation = newNameToLocation}
     where
         name = locName newLocation
-        newNameToLocation = Map.insert name newLocation (nameToLocation state)
+        newNameToLocation = Map.insert (locName newLocation) newLocation (nameToLocation state)
+
+updateItems :: Item -> State -> State
+updateItems newItem state =
+    state{nameToItem = newNameToItem}
+    where
+        name = itemName newItem
+        newNameToItem = Map.insert name newItem (nameToItem state)
+
+updateObjects :: Object -> State -> State
+updateObjects newObject state =
+    state{nameToObject = newNameToObject}
+    where
+        name = objectName newObject
+        newNameToObject = Map.insert name newObject (nameToObject state)
+
+

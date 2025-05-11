@@ -10,7 +10,7 @@ import qualified Data.Set as Set
 
 listEntitys:: Location -> IO ()
 listEntitys location = do
-    let names = map name objList ++ map name itemList ++ map name personList
+    let names = map entityName objList ++ map entityName itemList ++ map entityName personList
     let coloredNames = map (colorText Blue) names
     mapM_ putStrLn coloredNames
     where
