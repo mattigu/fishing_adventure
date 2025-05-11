@@ -56,9 +56,11 @@ gameLoop state = do
             case splitAtWord "on" xs of
                 (before, []) -> do -- no word "on" - use on single item
                     print(unwords before)
+                    use (unwords before) " " state
                 (before, after) -> do
                     print(unwords before)
                     print(unwords after)
+                    use (unwords before) (unwords after) state
             gameLoop state
 
         ["inventory"] -> do
