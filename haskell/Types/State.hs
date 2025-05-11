@@ -18,7 +18,7 @@ data State = State {
 
 initState :: IO State
 initState = do
-    let startLocation = junkyard
+    let startLocation = home
 
     -- Lists for automatic Map generation
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]

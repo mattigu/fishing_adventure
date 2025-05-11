@@ -2,6 +2,7 @@ module Commands.Move where
 
 import Types.State
 import Types.Location
+import Commands.Look
 
 import qualified Data.Map as Map
 
@@ -11,7 +12,6 @@ go direction state = do
         Just targetLocation -> do
             print(targetLocation)
             return state {currentLocation = targetLocation}
-
         Nothing -> do
             putStr "Can''t go that way\n"
             return state

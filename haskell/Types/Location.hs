@@ -171,6 +171,10 @@ streets = Location {
     paths =
         Map.fromList
             [
+                ("s", kitchen),
+                ("w", junkyard),
+                ("n", market),
+                ("e", outskirts)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],

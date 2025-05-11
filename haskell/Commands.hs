@@ -3,7 +3,8 @@ module Commands (
   module Commands.Move,
   module Commands.Use,
   module Commands.Inventory,
-  module Commands.Take
+  module Commands.Take,
+  module Commands.Inspect
 ) where
 
     import Commands.Look
@@ -11,3 +12,4 @@ module Commands (
     import Commands.Use
     import Commands.Inventory
     import Commands.Take
+    import Commands.Inspect
