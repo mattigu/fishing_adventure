@@ -11,7 +11,7 @@ import qualified Data.Set as Set
 import qualified Data.Map as Map
 
 go :: String -> State -> IO State
-go direction state 
+go direction state
     | direction == "n" && locName (currentLocation state) == "outskirts" = do
       goEnding state
     | otherwise = case Map.lookup direction (paths $ currentLocation state) of
@@ -41,7 +41,7 @@ goEnding state
   where
     inv = inventory state
     hasAllParts = all (`isInInventory` inv) [energySource, lever, rope]
-    hasSharktooth = sharkneck `isInInventory` inv
+    hasSharktooth = sharktooth_necklace `isInInventory` inv
 
 
 elevatorEnding :: [String]

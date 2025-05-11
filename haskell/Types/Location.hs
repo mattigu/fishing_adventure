@@ -313,7 +313,7 @@ outskirts = Location {
                 ("w", streets)
 
             ],
-    items = Set.fromList [energySource, lever, rope, sharkneck],
+    items = Set.fromList [energySource, lever, rope, sharktooth_necklace],
     objects = Set.fromList [],
     persons = Set.fromList [],
     locDescription = [
