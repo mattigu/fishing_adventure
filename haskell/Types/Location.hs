@@ -69,7 +69,7 @@ cell = Location {
     paths =
         Map.fromList
             [],
-    items = Set.fromList [cell_key],
+    items = Set.fromList [],
     objects = Set.fromList [door, painting],
     persons = Set.fromList [guard],
     locDescription = [
@@ -157,7 +157,7 @@ kitchen = Location {
                 ("w", hall),
                 ("n", streets)
             ],
-    items = Set.fromList [rope, strawberry_bait],
+    items = Set.fromList [rope],
     objects = Set.fromList [shelves, toolbox, tables],
     persons = Set.fromList [],
     locDescription = [
