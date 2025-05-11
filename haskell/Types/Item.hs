@@ -2,13 +2,13 @@ module Types.Item where
 
 data Item = Item {
     itemName :: String,
-    itemDescription :: String,
+    itemDescription :: [String],
     isVisible :: Bool -- Non visible items can't be picked up and do not appear when using look.
 } deriving (Eq, Ord)
 
 fishing_rod :: Item
 fishing_rod = Item {
-    itemName = "fishing_rod",
-    itemDescription = "",
+    itemName = "fishing rod",
+    itemDescription = [""],
     isVisible = True
 }

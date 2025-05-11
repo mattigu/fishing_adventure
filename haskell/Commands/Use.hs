@@ -30,7 +30,7 @@ use name obj state =
             Nothing -> do False
 
 useItem :: String -> State -> IO State
-useItem "fishing_rod" state = do
+useItem "fishing rod" state = do
     putStrLn $ "Used fishing rod 2"
     let object = Map.lookup "fishing_rod" (nameToObject state)
     return state
