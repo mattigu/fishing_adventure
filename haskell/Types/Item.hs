@@ -15,3 +15,31 @@ fishing_rod = Item {
     itemDescription = ["Your trusty fishing rod. You''ll need it today."],
     isVisible = True
 }
+
+rope :: Item
+rope = Item {
+    itemName = "rope",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
+
+energySource:: Item
+energySource = Item {
+    itemName = "energySource",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
+
+lever :: Item
+lever = Item {
+    itemName = "lever",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
+
+sharkneck :: Item
+sharkneck = Item {
+    itemName = "Sharktooth necklace",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
