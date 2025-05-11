@@ -8,7 +8,7 @@ import qualified Data.Set as Set
 
 data Location = Location {
     locName :: String,
-    locDescription :: String,
+    locDescription :: [String],
     paths :: Map.Map String Location,
     items :: Set.Set Item,
     objects :: Set.Set Object
@@ -16,7 +16,7 @@ data Location = Location {
 }
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
-    show loc = locDescription loc
+    show loc = unlines $ locDescription loc
 
 deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =
@@ -36,8 +36,9 @@ home = Location {
             ],
     items = Set.fromList [fishing_rod],
     objects = Set.fromList [],
-    locDescription = "Your cosy home. It''s warm inside, you wish you could stay here longer, \n\
-    \but you need to get going soon. Outside you see the sun rising over the lake."
+    locDescription = ["Your cosy home. It''s warm inside, you wish you could stay here longer,",
+    "but you need to get going soon. Outside you see the sun rising over the lake."
+    ]
 }
 
 lake :: Location
@@ -50,8 +51,9 @@ lake = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "The lake is peaceful at this hour.The water is crystal clear. \n\
-    \You hear a faint sound of the waves crashing and birds chirping."
+    locDescription = ["The lake is peaceful at this hour.The water is crystal clear.",
+    "You hear a faint sound of the waves crashing and birds chirping."
+    ]
 }
 
 
@@ -63,8 +65,9 @@ cell = Location {
             [],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "A damp underwater cell. You hear muffled echoes filling the silence. \n\
-    \Behind the bars stands, or rather swims, a guard."
+    locDescription = ["A damp underwater cell. You hear muffled echoes filling the silence.",
+    "Behind the bars stands, or rather swims, a guard."
+    ]
 }
 
 prison_corridor :: Location
@@ -79,8 +82,9 @@ prison_corridor = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "The guard is firmly stuck in the narrow corridor.\n\
-    \There is a cell north and a door to your west."
+    locDescription =[ "The guard is firmly stuck in the narrow corridor.",
+    "There is a cell north and a door to your west."
+    ]
 }
 
 abandoned_cell :: Location
@@ -93,9 +97,10 @@ abandoned_cell = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "The door to this cell are demolished as if something big crashed into them. \n\
-    \It explains why it''s out of use and open. There is a human skeleton near the wall. \n\
-    \Something''s sticking out of it''s stomach."
+    locDescription = ["The door to this cell are demolished as if something big crashed into them.",
+    "It explains why it''s out of use and open. There is a human skeleton near the wall.",
+    "Something''s sticking out of it''s stomach."
+    ]
 }
 
 staircase :: Location
@@ -109,7 +114,7 @@ staircase = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "A staircase. It continues further up than you can see."
+    locDescription = ["A staircase. It continues further up than you can see."]
 }
 
 hall :: Location
@@ -123,11 +128,11 @@ hall = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "A grand hall. You stand on a red carpet in a luxurious, brightly lit room. \n\
-    \The walls are filled with multiple pictures of who you assume to be previous kings. \n\
-    \On your west there is a massive golden door decorated with beautiful patterns. \n\
-
-    \Opposite it is a regular door."
+    locDescription = ["A grand hall. You stand on a red carpet in a luxurious, brightly lit room.",
+    "The walls are filled with multiple pictures of who you assume to be previous kings.",
+    "On your west there is a massive golden door decorated with beautiful patterns.",
+    "Opposite it is a regular door."
+    ]
 }
 
 kitchen :: Location
@@ -141,7 +146,7 @@ kitchen = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "An empty kitchen filled with various bugs, worms and other yummy fish food."
+    locDescription = ["An empty kitchen filled with various bugs, worms and other yummy fish food."]
 }
 
 fish_food_shop :: Location
@@ -154,9 +159,10 @@ fish_food_shop = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "Shop filled with variety of nostalgic smells and sights. They remind you of your home.\n\
-    \Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.\n\
-    \You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
+    locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
+    "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
+    "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
+    ]
 }
 
 streets :: Location
@@ -168,7 +174,7 @@ streets = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "Normal fishy street. There''s a giant statue at the center."
+    locDescription = ["Normal fishy street. There''s a giant statue at the center."]
 }
 
 market ::Location
@@ -184,9 +190,10 @@ market = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "There are many merchant''s booths filled with a variety of things that you''ve never seen before.\n\
-    \You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.\n\
-    \Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
+    locDescription = ["There are many merchant''s booths filled with a variety of things that you''ve never seen before.",
+    "You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.",
+    "Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
+    ]
 }
 
 mechanic_shop ::Location
@@ -199,8 +206,9 @@ mechanic_shop = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "It''s a tiny shop filled with gears, tools and heavy machinery.\n\
-    \You can see a variety of batteries on the top shelf behind the seller."
+    locDescription = ["It''s a tiny shop filled with gears, tools and heavy machinery.", 
+    "You can see a variety of batteries on the top shelf behind the seller."
+    ]
 }
 
 jewelry_shop ::Location
@@ -213,8 +221,9 @@ jewelry_shop = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "As soon as you walk in you are blinded by an enormous amount of shiny gems.\n\
-    \In the center floats a betta fish of outstanding beauty."
+    locDescription = ["As soon as you walk in you are blinded by an enormous amount of shiny gems.",
+    "In the center floats a betta fish of outstanding beauty."
+    ]
 }
 
 junkyard ::Location
@@ -227,7 +236,7 @@ junkyard = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    locDescription = "What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."
+    locDescription = ["What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."]
 }
 
 elevator ::Location
@@ -301,7 +310,7 @@ kings_chambers = Location {
     "You are now standing before the King himself and his court.",
     "This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.",
     "You feel a sense of dread as you understand the weight of the situation you''re in."
-
+    ]
 }
 
 
