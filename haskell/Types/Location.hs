@@ -342,9 +342,12 @@ kings_chambers = Location {
             [
 
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [king],
+    -- items = Set.fromList [],
+    -- objects = Set.fromList [],
+    -- persons = Set.fromList [king],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [],
     locDescription = [
     "The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.",
     "You are now standing before the King himself and his court.",
