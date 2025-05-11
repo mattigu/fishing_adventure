@@ -8,7 +8,7 @@ data Item = Item {
 
 fishing_rod :: Item
 fishing_rod = Item {
-    itemName = "fishing rod",
+    itemName = "fishing_rod",
     itemDescription = "",
     isVisible = True
 }

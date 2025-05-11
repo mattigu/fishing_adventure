@@ -49,7 +49,7 @@ lake = Location {
                 ("s", home)
             ],
     items = Set.fromList [],
-    objects = Set.fromList [],
+    objects = Set.fromList [water],
     locDescription = "The lake is peaceful at this hour.The water is crystal clear. \n\
     \You hear a faint sound of the waves crashing and birds chirping."
 }

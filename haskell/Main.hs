@@ -60,6 +60,11 @@ gameLoop state = do
             printInstructions
             gameLoop state
 
+        ["use", name, smth] -> do
+            putStrLn $ "Use"
+            use name smth state
+            gameLoop state
+
         ["quit"] -> do
             return ()
 
