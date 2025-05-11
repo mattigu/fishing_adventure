@@ -5,28 +5,24 @@ import Types.Location
 import Types.Item
 import Types.Inventory
 import Types.WorldEntity
+import Types.Object
 
 import qualified Data.Map as Map
 
 inspect :: String -> State -> IO ()
-inspect name state =
-    case item of
-        Just item | (isInInventory item inv) || isHere -> do
-            inspectItem item state
-        Just _ -> do
-            putStrLn $ "Can't inspect that"
-        Nothing -> do
-            putStrLn $ "Item or object doesn't exist"
-    where                     
-        item = Map.lookup name (nameToItem state)                                                  
-        inv = inventory state
-        currLoc = currentLocation state
-        object = Map.lookup name (nameToObject state)
-        isHere = case object of
-            Just object -> do isEntityInLocation object currLoc
-            Nothing -> do False
+inspect name state
+  | Just itm <- Map.lookup name (nameToItem state),
+    isInInventory itm (inventory state) || isEntityInLocation itm here =
+   print(itm)
 
-inspectItem :: Item -> State -> IO ()
-inspectItem item state = do
-    print(itemDescription item)
+  | Just obj <- Map.lookup name (nameToObject state),
+    isEntityInLocation obj here =
+    print(obj)
 
+  | Map.member name (nameToItem state) || Map.member name (nameToObject state) =
+      putStrLn "You can't see that here."
+
+  | otherwise =
+      putStrLn "No such item or object exists."
+  where
+    here = currentLocation state

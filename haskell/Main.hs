@@ -72,8 +72,8 @@ gameLoop state = do
             printInstructions
             gameLoop state
 
-        ["inspect", name] -> do
-            inspect name state
+        ("inspect" : name) -> do
+            inspect (unwords name) state
             gameLoop state
 
         ["talk", name] -> do

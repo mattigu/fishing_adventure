@@ -159,6 +159,21 @@ kitchen = Location {
         "An empty kitchen filled with various bugs, worms and other yummy fish food."]
 }
 
+fish_food_shop :: Location
+fish_food_shop = Location {
+    locName = "Fish food shop",
+    paths =
+        Map.fromList
+            [
+                ("e", market)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
+    "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
+    "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
+    ]
+}
 streets :: Location
 streets = Location {
     locName = "Streets",
