@@ -20,13 +20,13 @@ data State = State {
 
 initState :: IO State
 initState = do
-    let startLocation = home
+    let startLocation = outskirts
 
     -- Lists for automatic Map generation
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
-    let items = [fishing_rod]
+    let items = [fishing_rod, energySource, lever, rope, sharkneck]
     let objects = [water]
-    let persons = [cat]
+    let persons = [cat, king]
 
     return State {
         currentLocation = startLocation,

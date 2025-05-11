@@ -14,3 +14,9 @@ cat = Person {
     personName = "cat",
     personDescription = ["cool cat"]
 }
+
+king :: Person
+king = Person {
+    personName = "king",
+    personDescription = ["king"]
+}
