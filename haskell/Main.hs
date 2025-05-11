@@ -4,6 +4,8 @@ module Main where
 
 import Commands
 import Types.State
+import Utils.SplitAtWord
+import Utils.PrintUtils
 
 introductionText = [
     "Introduction"
@@ -21,8 +23,6 @@ instructionsText = [
     ]
 
 -- print strings from list in separate lines
-printLines :: [String] -> IO ()
-printLines xs = putStr (unlines xs)
 
 printIntroduction = printLines introductionText
 printInstructions = printLines instructionsText
@@ -53,6 +53,17 @@ gameLoop state = do
             look state
             gameLoop state
 
+        ("use" : xs) -> do
+            case splitAtWord "on" xs of
+                (before, []) -> do -- no word "on" - use on single item
+                    print(unwords before)
+                    use (unwords before) " " state
+                (before, after) -> do
+                    print(unwords before)
+                    print(unwords after)
+                    use (unwords before) (unwords after) state
+            gameLoop state
+
         ["inventory"] -> do
             showInventory state
             gameLoop state
@@ -63,6 +74,10 @@ gameLoop state = do
 
         ["inspect", name] -> do
             inspect name state
+            gameLoop state
+
+        ["talk", name] -> do
+            talk name state
             gameLoop state
 
         ["quit"] -> do

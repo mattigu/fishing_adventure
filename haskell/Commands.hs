@@ -4,6 +4,7 @@ module Commands (
   module Commands.Use,
   module Commands.Inventory,
   module Commands.Take,
+  module Commands.Talk,
   module Commands.Inspect
 ) where
 
@@ -13,3 +14,4 @@ module Commands (
     import Commands.Inventory
     import Commands.Take
     import Commands.Inspect
+    import Commands.Talk
