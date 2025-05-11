@@ -16,13 +16,14 @@ instructionsText = [
     "",
     "instructions   -- to see these instructions.",
     "take X         -- take item X",
+    "use X on Y     -- use item X on some object Y",
+    "talk X         -- talk to X",
+    "inspect X      -- print a description of X",
     "inventory      -- to see your inventory.",
     "look           -- look around again",
     "quit           -- to end the game and quit.",
     ""
     ]
-
--- print strings from list in separate lines
 
 printIntroduction = printLines introductionText
 printInstructions = printLines instructionsText
