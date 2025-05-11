@@ -42,6 +42,7 @@ gameLoop state = do
     case cmd of
         [direction] | elem direction ["w", "e", "s", "n", "u", "d"] -> do
             newState <- go direction state
+            look newState
             gameLoop newState
 
         ("take" : name) -> do
@@ -73,6 +74,10 @@ gameLoop state = do
 
         ("talk" : name) -> do
             talk (unwords name) state
+            gameLoop state
+
+        ("inspect" : name) -> do
+            inspect (unwords name) state
             gameLoop state
 
         ["quit"] -> do

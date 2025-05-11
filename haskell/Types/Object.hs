@@ -7,6 +7,9 @@ data Object = Object {
     objectDescription :: [String]
 } deriving (Eq, Ord)
 
+instance Show Object where
+    show obj = unlines $ objectDescription obj
+
 hole :: Object
 hole = Object {
     objectName = "hole",
