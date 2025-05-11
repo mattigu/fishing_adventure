@@ -11,3 +11,9 @@ hole = Object {
     objectName = "hole",
     objectDescription = ["hole"]
 }
+
+water :: Object
+water = Object {
+    objectName = "water",
+    objectDescription = ["water"]
+}

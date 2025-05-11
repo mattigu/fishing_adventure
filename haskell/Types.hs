@@ -6,7 +6,7 @@ module Types (
   module Types.Object,
   module Types.WorldEntity,
   module Types.Person,
-  module Types.Color,
+  module Types.Color
 ) where
 
     import Types.Item

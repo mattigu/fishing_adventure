@@ -69,6 +69,10 @@ gameLoop state = do
             printInstructions
             gameLoop state
 
+        ["talk", name] -> do
+            talk name state
+            gameLoop state
+
         ["quit"] -> do
             return ()
 
