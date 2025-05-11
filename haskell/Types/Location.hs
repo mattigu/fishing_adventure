@@ -226,9 +226,9 @@ mechanic_shop = Location {
             [
                 ("s", market)
             ],
-    items = Set.fromList [],
+    items = Set.fromList [energySource],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [mechanic],
     locDescription = ["It''s a tiny shop filled with gears, tools and heavy machinery.",
     "You can see a variety of batteries on the top shelf behind the seller."
     ]
@@ -244,7 +244,7 @@ jewelry_shop = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [fancy_jeweler],
     locDescription = ["As soon as you walk in you are blinded by an enormous amount of shiny gems.",
     "In the center floats a betta fish of outstanding beauty."
     ]

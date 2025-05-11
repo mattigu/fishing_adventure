@@ -65,6 +65,31 @@ talkWith "shady dealer" state = do
             else do
             return state
 
+talkWith "mechanic" state = do
+    -- will add no costume not noticed note later
+    let inv = inventory state
+    if isInInventory energySource inv then do
+        printLines [
+                "nom nom nom"]
+        return state
+    else do
+        printLines [
+                "The energy source you''re looking for is ancient.",
+                "Bring me something tasty and I''ll see what I can do."]
+        if isInInventory strawberry_bait inv then do
+            printLines [
+                    "/You take out a strawberry bait from your pocket/",
+                    "",
+                    "How did you get that!? Are you sure about this deal?",
+                    "Anyway here is your energy source. It was a pleasure doing business with you."]
+            return state{inventory = addItem energySource $ deleteItem strawberry_bait $ inventory state}
+        else do
+            return state
+
+talkWith "fancy jeweler" state = do
+    printLines [
+        "You can''t afford anything in this shop. Get out. >:("]
+    return state
 
 kingdialogue :: [String]
 kingdialogue =
