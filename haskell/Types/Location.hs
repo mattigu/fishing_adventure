@@ -1,0 +1,308 @@
+module Types.Location where
+-- DON'T COPY OVER NEW ROOM DESCRIPTIONS AS I MIGHT CHANGE THE FORMATTING LATER
+import Types.Item
+import Types.Object
+
+import qualified Data.Map as Map
+import qualified Data.Set as Set
+
+data Location = Location {
+    locName :: String,
+    locDescription :: String,
+    paths :: Map.Map String Location,
+    items :: Set.Set Item,
+    objects :: Set.Set Object
+    -- npcs :: Set.Set NPC
+}
+-- Makes it possible to print(targetLocation) to get description
+instance Show Location where
+    show loc = locDescription loc
+
+deleteItemFromLocation :: Item -> Location -> Location
+deleteItemFromLocation item location =
+    location {items = Set.delete item (items location)}
+
+
+-- Descriptions should be changed to [String] which uses print lines to avoid using \n\
+-- They could also be a separate type to help with coloring
+
+home :: Location
+home = Location {
+    locName = "Home",
+    paths =
+        Map.fromList
+            [
+                ("n", lake)
+            ],
+    items = Set.fromList [fishing_rod],
+    objects = Set.fromList [],
+    locDescription = "Your cosy home. It''s warm inside, you wish you could stay here longer, \n\
+    \but you need to get going soon. Outside you see the sun rising over the lake."
+}
+
+lake :: Location
+lake = Location {
+    locName = "Lake",
+    paths =
+        Map.fromList
+            [
+                ("s", home)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "The lake is peaceful at this hour.The water is crystal clear. \n\
+    \You hear a faint sound of the waves crashing and birds chirping."
+}
+
+
+cell :: Location
+cell = Location {
+    locName = "Cell",
+    paths =
+        Map.fromList
+            [],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "A damp underwater cell. You hear muffled echoes filling the silence. \n\
+    \Behind the bars stands, or rather swims, a guard."
+}
+
+prison_corridor :: Location
+prison_corridor = Location {
+    locName = "Prison corridor",
+    paths =
+        Map.fromList
+            [
+                ("n", abandoned_cell),
+                ("s", cell),
+                ("w", staircase)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "The guard is firmly stuck in the narrow corridor.\n\
+    \There is a cell north and a door to your west."
+}
+
+abandoned_cell :: Location
+abandoned_cell = Location {
+    locName = "Abandoned cell",
+    paths =
+        Map.fromList
+            [
+                ("s", prison_corridor)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "The door to this cell are demolished as if something big crashed into them. \n\
+    \It explains why it''s out of use and open. There is a human skeleton near the wall. \n\
+    \Something''s sticking out of it''s stomach."
+}
+
+staircase :: Location
+staircase = Location {
+    locName = "Staircase",
+    paths =
+        Map.fromList
+            [
+                ("e", prison_corridor),
+                ("u", hall)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "A staircase. It continues further up than you can see."
+}
+
+hall :: Location
+hall = Location {
+    locName = "Hall",
+    paths =
+        Map.fromList
+            [
+                ("d", staircase),
+                ("e", kitchen)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "A grand hall. You stand on a red carpet in a luxurious, brightly lit room. \n\
+    \The walls are filled with multiple pictures of who you assume to be previous kings. \n\
+    \On your west there is a massive golden door decorated with beautiful patterns. \n\
+
+    \Opposite it is a regular door."
+}
+
+kitchen :: Location
+kitchen = Location {
+    locName = "Kitchen",
+    paths =
+        Map.fromList
+            [
+                ("w", hall),
+                ("n", streets)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "An empty kitchen filled with various bugs, worms and other yummy fish food."
+}
+
+fish_food_shop :: Location
+fish_food_shop = Location {
+    locName = "Fish food shop",
+    paths =
+        Map.fromList
+            [
+                ("e", market)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "Shop filled with variety of nostalgic smells and sights. They remind you of your home.\n\
+    \Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.\n\
+    \You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
+}
+
+streets :: Location
+streets = Location {
+    locName = "Streets",
+    paths =
+        Map.fromList
+            [
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "Normal fishy street. There''s a giant statue at the center."
+}
+
+market ::Location
+market = Location {
+    locName = "Market",
+    paths =
+        Map.fromList
+            [
+                ("s", streets),
+                ("n", mechanic_shop),
+                ("w", fish_food_shop),
+                ("e", jewelry_shop)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "There are many merchant''s booths filled with a variety of things that you''ve never seen before.\n\
+    \You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.\n\
+    \Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
+}
+
+mechanic_shop ::Location
+mechanic_shop = Location {
+    locName = "Mechanic shop",
+    paths =
+        Map.fromList
+            [
+                ("s", market)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "It''s a tiny shop filled with gears, tools and heavy machinery.\n\
+    \You can see a variety of batteries on the top shelf behind the seller."
+}
+
+jewelry_shop ::Location
+jewelry_shop = Location {
+    locName = "Jewelry shop",
+    paths =
+        Map.fromList
+            [
+                ("w", market)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "As soon as you walk in you are blinded by an enormous amount of shiny gems.\n\
+    \In the center floats a betta fish of outstanding beauty."
+}
+
+junkyard ::Location
+junkyard = Location {
+    locName = "Junkyard",
+    paths =
+        Map.fromList
+            [
+                ("e", streets)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = "What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."
+}
+
+elevator ::Location
+elevator = Location {
+    locName = "Elevator",
+    paths =
+        Map.fromList
+            [
+                ("s", elevator_room)
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = [
+    "You come closer to check out the out of place elevator, it has seen better days, that''s for sure.",
+    "You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?",
+    "Then it strikes you, sneaking about through the kingdom gained you some precious information.",
+    "You recognize the elevator as ancient means of transportation that leads to the surface!",
+    "Upon closer examination you notice that mainly the energy source, the lever and the rope are missing.",
+    "Maybe there actually is a way to fix this thing?"]
+}
+
+elevator_room ::Location
+elevator_room = Location {
+    locName = "Elevator room",
+    paths =
+        Map.fromList
+            [
+                ("s", outskirts),
+                ("n", elevator)
+
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = [
+    "You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.",
+    "You''re ready to turn back, but something catches your eye ... an elevator?"
+]
+}
+
+outskirts ::Location
+outskirts = Location {
+    locName = "Outskirts",
+    paths =
+        Map.fromList
+            [
+                ("n", elevator_room),
+                ("w", streets)
+
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = [
+    "After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years.",
+    "In the distance you notice a small cottage that stands out in the middle of the nothingness."
+]
+}
+
+
+kings_chambers ::Location
+kings_chambers = Location {
+    locName = "Kings chambers",
+    paths =
+        Map.fromList
+            [
+
+            ],
+    items = Set.fromList [],
+    objects = Set.fromList [],
+    locDescription = [
+    "The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.",
+    "You are now standing before the King himself and his court.",
+    "This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.",
+    "You feel a sense of dread as you understand the weight of the situation you''re in."
+
+}
+
+
+

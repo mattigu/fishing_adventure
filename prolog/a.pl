@@ -5,46 +5,37 @@
     at/2,
     holding/1,
     path/3,
-    guard_irritation/1,
     pickupable/1,
-    guard_not_alarmed/0,
     wearing_costume/0,
-
-    bait_given/0,
-    talked_noticed/1.
-
+    talked_noticed/1,
+    went_fishing/0.
 :-
     retractall(at(_, _)),
     retractall(i_am_at(_)),
     retractall(alive(_)).
 
+
+:- initialization(instructions).
+
+:- initialization(intro).
+
+:- initialization(look).
 /* equipment */
 equipment :-
-    write("As you search through your pockets you find: "), nl,
+    holding(_),
+    write('As you search through your pockets you find: '), nl, !,
     list_inventory, nl.
 
 equipment :-
-        write('Your pockets are empty.'), nl.
+    write('Your pockets are empty.'), nl.
 
 list_inventory :-
     holding(Item),
-    write('- '), write(Item), write(' '), nl,
+    write('- '),
+    ansi_format([bold, fg(cyan)], Item, []), nl,
     fail.
 
 list_inventory.
-
-move(Location) :-
-    i_am_at(Current),
-    retract(i_am_at(Current)),
-    assert(i_am_at(Location)),
-    !, nl.
-
-/* Increment guard irriation meter*/
-guard_irritation(0).
-increment(N) :-
-    retract(guard_irritation(N)),
-    NewN is N + 1,
-    assert(guard_irritation(NewN)).
 
 /* Defining object usage */
 usable(What, On) :-
@@ -87,6 +78,12 @@ take(X) :-
         ansi_format([bold, fg(cyan)], X, []),
         !, nl.
 
+take(lever) :-
+    \+ pickupable(lever),
+    write('
+    You can''t reach it. There has to be a way to get it down.
+    '), nl, !.
+
 take(_) :-
         write('I can''t pick that up.'),
         nl.
@@ -107,23 +104,6 @@ drop(_) :-
         write('You aren''t holding it!'),
         nl.
 
-/* Giving objects to NPC */
-
-give(Object, Person) :-
-    holding(Object),
-    at(Person, Place),
-    i_am_at(Place),
-    retract(holding(Object)),
-    assert(bait_given),
-    ansi_format([bold, fg(cyan)], Object, []),
-    write(' given.'), !, nl.
-
-inventory :-
-    holding(X),
-    write(X),
-    nl,
-    fail.
-
 
 /* These rules define the direction letters as calls to go/1. */
 
@@ -138,23 +118,38 @@ w :- go(w).
 u :- go(u).
 
 d :- go(d).
+/* Debug functions
+move(Location) :-
+    i_am_at(Current),
+    retract(i_am_at(Current)),
+    assert(i_am_at(Location)),
+    !, nl.
 
 skip :-
-    assert(holding(a)),
-    assert(holding(b)),
-    assert(holding(c)).
+    assert(holding(energy_source)),
+    assert(holding(lever)),
+    assert(holding(rope)).
+    */
+
 /* This rule tells how to move in a given direction. */
+
+/* This rule tells how to move in a given direction. */
+go(n) :-
+    i_am_at(home),
+    \+ went_fishing,
+    write('It''s so warm inside. Are you sure you want to go fishing today? say(yes / no)'), nl, !.
+
 
 go(n) :-
     i_am_at(outskirts),
-    (   holding(a),
-        holding(b),
-        holding(c) ->
+    (   holding(energy_source),
+        holding(lever),
+        holding(rope) ->
                 write('
     Having found all three missing parts of the elevator, you''re finally getting ready to get out of this place.
     Getting closer you notice the dimly lit lights in the elevator room, and a guard rapidly approaching you.
     ''OI, WHAT ARE YOU DOING HERE? THIS PLACE IS OFF LIMITS, WE''VE GOT A PRISONER TRYING TO ESCAPE!'''), nl, nl,
-                (holding(necklace) ->
+                (holding(sharktooth_necklace) ->
                             write('
     You''re startled by the unexpected encounter, but quickly you remember the sharktooth necklace you''ve found back at the prison.
     Upon showing it to the guard, you can see that he''s clearly impressed.
@@ -167,7 +162,7 @@ go(n) :-
     You will not be going fishing for a good while.
     THE END - Elevator ending'), nl,
                             halt
-                            ;   
+                            ;
                             write(
     'You start trembling, why was this guard here? Why now of all times?
     The guard is staring holes through you and finally yells out:
@@ -177,10 +172,13 @@ go(n) :-
                             assert(i_am_at(kings_chambers)),
                             !, look
                         )
-        ;  
+        ;
         retract(i_am_at(outskirts)),
-        assert(i_am_at(elevator))
+        assert(i_am_at(elevator_room)),
+        look
     ), !.
+
+
 
 go(Direction) :-
         i_am_at(Here),
@@ -189,11 +187,8 @@ go(Direction) :-
         assert(i_am_at(There)),
         !, look.
 
-
 go(_) :-
         write('You can''t go that way.').
-
-
 
 
 /* This rule tells how to look about you. */
@@ -216,7 +211,6 @@ notice_objects_at(Place) :-
         fail.
 
 notice_objects_at(_).
-
 
 notice_paths_from(Place) :-
     % ansi_format([fg('#CF97D7')], 'Possible paths:', []), nl,
@@ -263,12 +257,13 @@ instructions :-
         write('drop(Object).            -- to put down an object.'), nl,
         write('look.                    -- to look around you again.'), nl,
         write('talk(Who).               -- talk to someone'), nl,
-        write('say(What)                -- say something'), nl,
+        write('say(What).               -- say/choose something'), nl,
         write('inspect(What).           -- get a closer description'), nl,
-        write('use(What, On what)       -- use item on something'), nl,
+        write('use(What, On what).      -- use item on something'), nl,
+        write('use(What).               -- use item'), nl,
         write('instructions.            -- to see this message again.'), nl,
         write('equipment.               -- to list all items that you are holding '), nl,
-        write('halt.              -     - to end the game and quit.'), nl,
+        write('halt.                    -- to end the game and quit.'), nl,
         nl.
 
 
@@ -276,40 +271,102 @@ instructions :-
 
 start :-
         instructions,
+        intro,
         look.
 
+intro :-
+    write('
+    You wake up with the sun shining on your face. Your cat is still sleeping, curled up in the blanket beside you.
+    It''s time to get ready and go fishing.
+    '), nl.
+
 /* Start location */
-i_am_at(cell).
+i_am_at(home).
 
 /* Usable items*/
+use(fishing_rod, lake) :-
+    usable(fishing_rod, lake),
+    write('
+    It''s a good day. You pull fish after fish with no sign of stopping.
+    After a few hours you cast your fishing rod one last time.
+
+    A fish catches instantly but something is wrong. The fish is extremely strong. You fight for several minutes,
+    but refusing to let go, you get pulled inside the water.'), nl,
+    retract(holding(fishing_rod)),
+    write('
+    "You crossed the line with fishing today, human. You''ll stay here until the king has time to proceed with your execution."'), nl,
+    retract(i_am_at(lake)), assert(i_am_at(cell)), !.
+
+use(fishing_rod, hole) :-
+    usable(fishing_rod, hole),
+    at(sharktooth_necklace, hole),
+    write('
+    After multiple minutes of frustration you succeed. It''s just a big tooth on a string. Disappointed, you put it into your pocket.'), nl,
+    assert(pickupable(sharktooth_necklace)), take(sharktooth_necklace), !.
 
 use(key, door) :-
     usable(key, door),
+    \+ path(cell, n, corridor),
     assert(path(cell, n, corridor)),
-    assert(path(corridor, s, cell)),
     write('The door unlocks.'), !.
 
-use(costume, _) :-
+use(cabinet_key, cabinet) :-
+    usable(cabinet_key, cabinet),
+    \+ pickupable(bait),
+    write('
+    The cabinet opens with a quiet click.
+    '),
+    assert(pickupable(bait)), nl, !.
+
+use(fishing_rod, trash_pile) :-
+    usable(fishing_rod, trash_pile),
+    \+ talked_noticed(lever),
+    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
+    assert(talked_noticed(lever)), nl, !.
+
+use(fishing_rod, trash_pile) :-
+    usable(fishing_rod, trash_pile),
+    talked_noticed(lever),
+    \+ pickupable(lever),
+    maybe -> write('The hook perfectly wraps around the lever and you pull it down.'), assert(pickupable(lever)), take(lever), !;
+    usable(fishing_rod, trash_pile),
+    talked_noticed(lever),
+    \+ pickupable(lever),
+    write('Try again'),
+    nl, !.
+
+use(_, _) :-
+    write('Can''t use that here.').
+
+use(costume) :-
     holding(costume),
+    \+ wearing_costume,
     assert(wearing_costume),
     write('
     It'' a tight fit but you manage to put it on.
     '), !.
 
-use(fishing_rod, trash_pile) :-
-    usable(fishing_rod, trash_pile),
-    talked_noticed(lever),
-    maybe -> write('You go it down.'),assert(at(lever, junkyard)), assert(pickupable(lever)), take(lever);
-    \+talked_noticed(lever),
-    write('You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again'),
-    assert(talked_noticed(lever));
-    write('try again'),
-    nl, !.
+use(cake) :-
+    holding(cake),
+    retract(holding(cake)),
+    write('
+    You start eating the fishiest cake of your life, both literally and metaphorically.
+    You nearly chip your tooth on something hard.
+    It''s a '),
+    ansi_format([fg(cyan)], 'small key.', []), nl,
+    assert(pickupable(cabinet_key)), assert(holding(cabinet_key)), nl,
+    write('You got a'),
+    ansi_format([bold, fg(cyan)], ' cabinet_key', []), nl, !.
 
-use(_, _) :-
-    write('Can''t use that here').
+use(_) :-
+    write('Can''t use that.').
 
 /* Paths */
+path(home, n, lake).
+path(lake, s, home).
+
+path(corridor, s, cell).
+
 path(corridor, n, abandoned_cell).
 path(abandoned_cell, s, corridor).
 
@@ -341,8 +398,11 @@ path(outskirts, w, streets).
 path(market, n, mechanic_shop).
 path(mechanic_shop, s, market).
 
-path(market, w, human_food_shop).
-path(human_food_shop, e, market).
+% path(market, w, human_food_shop).
+% path(human_food_shop, e, market).
+
+path(market, w, fish_food_shop).
+path(fish_food_shop, e, market).
 
 path(market, e, jewelery_shop).
 path(jewelery_shop, w, market).
@@ -355,25 +415,29 @@ path(elevator_room, s, outskirts).
 path(elevator_room, n, elevator).
 path(elevator, s, elevator_room).
 
-path(elevator, u, outside).
 
 /* Pickupables*/
 pickupable(fishing_rod).
 pickupable(costume).
-% rope
-% energy source
-% lever
+% pickupable(bait).
+pickupable(rope).
 
 /* Npc locations */
 at(guard, cell).
+at(guard, corridor).
 
 at(mechanic, mechanic_shop).
 at(fancy_jeweler, jewelery_shop).
-at(shady_dealer, human_food_shop).
+% at(shady_dealer, human_food_shop).
+at(shady_dealer, fish_food_shop).
+
 
 at(king, kings_chambers).
 
 /* Item locations */
+at(lake, lake).
+at(fishing_rod, home).
+at(cat, home).
 
 at(door, cell).
 at(key, guard).
@@ -385,6 +449,8 @@ at(costume, chest).
 at(fishing_rod, chest).
 
 at(skeleton, abandoned_cell).
+at(hole, abandoned_cell).
+at(sharktooth_necklace, hole).
 
 at(cabinet, kitchen).
 at(bait, cabinet).
@@ -396,73 +462,139 @@ at(rope, toolbox).
 
 at(energy_source, mechanic).
 at(lever, junkyard).
-at(rope, kitchen).
 
 at(trash_pile, junkyard).
 at(lever, trash_pile).
 
+at(note, skeleton).
+at(schema, skeleton).
+
+at(statue, streets).
+at(cabinet_key, cake).
+
 /* Dialogues*/
+talk(cat) :-
+    can_talk(cat),
+    write('
+    "Meooow", it silently meows through sleep. Better not disturb it.'),
+    nl, !.
 
 talk(guard) :-
     can_talk(guard),
-    guard_irritation(N),
-    N = 0,
-    increment(N),
+    pickupable(key),
     write('
-    Don''t talk to me. I''m busy keeping watch. These damn sharks can show up at any moment.
+    YOU WILL NOT GET AWAY WITH THIS, HUMAN.
     '), nl, !.
 
-talk(shady_dealer).
+talk(guard) :-
+    can_talk(guard),
+    write('
+    Don''t talk to me. I''m busy keeping watch. These damn '),
+    ansi_format([fg(cyan)], 'sharks', []),
+    write(' can show up at any moment.'),
+    nl, !.
 
+talk(shady_dealer) :-
+    \+ talked_noticed(shady_dealer),
+    write('
+    Hello my dear, *looks at you as if she''d like to eat you whole* would you like some cake?
+    '),
+    assert(talked_noticed(shady_dealer)), nl, !.
 
 talk(mechanic) :-
-    talked_noticed(mechanic),
-    bait_given,
-    write('wowa'),
+    \+ wearing_costume,
+    write('Sorry, I don''t do business with humans'),
+    nl, !.
+
+talk(mechanic) :-
+    \+ talked_noticed(schema),
+    \+ talked_noticed(note),
+    write('
+    Welcome, what could i do for you?
+    '), nl, !.
+
+talk(mechanic) :-
+    \+ pickupable(energy_source),
+    write('
+    The energy source you''re looking for is ancient.
+    Bring me something tasty and I''ll see what I can do.
+    '),
+    holding(bait),
+    write('
+    /You take out a strawberry bait from your pocket/'), nl,
+    write('
+    How did you get that!? Are you sure about this deal?
+    Anyway here is your energy source. It was a pleasure doing business with you.
+    '),
+    retract(holding(bait)),
     assert(at(energy_source, mechanic)),
     assert(pickupable(energy_source)),
     take(energy_source), nl, !.
 
-talk(mechanic):-
-    talked_noticed(mechanic),
-    write('lame'), nl, !.
-
 talk(mechanic) :-
-    write('Give me strawberry bait and i''ll see what i can do'),
-    assert(talked_noticed(mechanic)),
-    nl, !.
-
+    \+ pickupable(energy_source), !.
 
 talk(fancy_jeweler) :-
     write('
-    You can''t afford anything in this shop. Get out. >:(').
+    You can''t afford anything in this shop. Get out. >:('), nl, !.
 
 talk(king) :-
+    can_talk(king),
     write('
     "Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you''re trying to escape as well?
     HA, well it''s time to stop your little charade!"
-    You start pleading to the king that you had no idea that fish were sentient,  had families and communities. 
+    You start pleading to the king that you had no idea that fish were sentient,  had families and communities.
     "My eyes have been opened! I''ve learned so much since coming here! I would never kill fish again!
     "Oh?" -the King grunts "Let''s put that to the test then, I''ll ask you three questions, miss even one, and you won''t like what happens next!"
     You have just been given a once in a lifetime chance, don''t mess it up.
     '), nl,
-    quiz.
+    quiz, !.
 
 talk(_) :-
     write('Can''t talk right now').
 
 /* Say events */
 
-say(shark) :-
+say(sharks) :-
     i_am_at(cell),
     \+ pickupable(key),
     write('
-    The guard, hearing danger of sharks, suddenly puffs up to several times his original size. He is now firmly
+    You start shouting "SHAAAARKS!!".
+
+    In preparation the guard suddenly puffs up to several times his original size. He is now firmly
     stuck in the corridor between prison bars from both sides. You notice that the key is now within your reach.'), nl,
     assert(pickupable(key)), !.
 
-say(energy_source).
-say(cake).
+say(yes) :-
+    i_am_at(home),
+    \+ went_fishing,
+    assert(went_fishing), go(n), !.
+
+say(no) :-
+    i_am_at(home),
+    \+ went_fishing,
+    write('You decide to take a day off and stay home. Nothing unusual happens that day.
+THE END - Lazy ending'), nl,
+    halt, !.
+
+say(yes) :-
+    i_am_at(fish_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    "Yes" you say with a bit shaky voice
+    "enjoy your cake >:)" she says'),
+    assert(at(cake, shady_dealer)),
+    assert(pickupable(cake)),
+    take(cake), nl, !.
+
+say(no) :-
+    i_am_at(fish_food_shop),
+    talked_noticed(shady_dealer),
+    write('
+    "No" you say with firm voice.
+    "Such a shame. You don''t know what you''re missing out on." she responds.
+    "If you''ll ever change your mind you know where to find me" she adds after a little break.
+    '), nl, !.
 
 say(_) :-
     write('It had no effect.').
@@ -477,16 +609,32 @@ inspect(X) :-
     Can''t inspect that.
     '), !.
 
-inspect(guard) :-
+inspect(cat) :-
     write('
-    It seems to be a pufferfish warrior. You wonder how large he gets when in danger.
-    On one of his fins hangs a key. He seems very anxious, maybe you could say something to distract him.
+    It''s an orange cat. It may be a dummy but you still love it.
+    '), nl, !.
+
+inspect(fishing_rod) :-
+    i_am_at(home),
+    write('
+    Your trusty fishing rod. You''ll need it today.
+    '), nl, !.
+
+inspect(fishing_rod) :-
+    write('
+    You thought it was gone forever. It''s still as good as new.
     '), nl, !.
 
 inspect(guard) :-
     pickupable(key),
     write('
     The guard can''t stop being mad at you and thus can''t shrink no matter how much he tries.
+    '), nl, !.
+
+inspect(guard) :-
+    write('
+    It seems to be a pufferfish warrior. You wonder how large he gets when fighting.
+    A key hangs on his fin. He seems very anxious, maybe you could say something to distract him.
     '), nl, !.
 
 inspect(door) :-
@@ -519,49 +667,90 @@ inspect(painting) :-
     '), nl, !.
 
 inspect(skeleton) :-
-    i_am_at(abandoned_cell),
-    assert(pickupable(note)),
-    assert(pickupable(schemat)),
-    assert(at(note, abandoned_cell)),
-    assert(at(schemat, abandoned_cell)),
+    holding(note),
+    holding(schema),
     write('
     It''s a human skeleton.
-    It seems to be laying here for a while
-    It has rusty helmet that''s stuck to the body.
+    It seems to be have been laying here for a while.
+    It has rusty helmet that''s stuck to its head.
+    You wonder how he ended up down here.
+    '), nl, !.
+
+inspect(skeleton) :-
+    assert(pickupable(note)),
+    assert(pickupable(schema)),
+    write('
+    It''s a human skeleton.
+    It seems to be have been laying here for a while.
+    It has rusty helmet that''s stuck to its head.
     On closer inspection you see some kind of '),
-    ansi_format([fg(cyan)], 'schemat', []),
+    ansi_format([fg(cyan)], 'schema', []),
     write(' and an old crumpled '),
     ansi_format([fg(cyan)], 'note', []),
-    write(' in it''s stomach'), nl, !.
+    write(' stuck in it''s stomach'), nl, !.
 
-inspect(schemat).
-inspect(note).
+inspect(schema) :-
+    assert(talked_noticed(schema)),
+    write('
+    It''s a schema of an ancient elevator that leads to the surface.
+    There are some parts marked with red circles, maybe a note can explain what they mean.'), nl, !.
+
+inspect(note) :-
+    assert(talked_noticed(note)),
+    write('
+    I cannot escape them they''ll catch me soon, to whoever finds this note,
+    here are parts needed to fix the elevator:
+        - rope
+        - energy source
+        - lever
+    Maybe you''ll have more luck than i did.
+        '), nl, !.
+
+inspect(hole) :-
+    write('
+    Something is shining deep inside, but you can''t reach it.
+    '), nl, !.
+
 
 inspect(chest) :-
     write('
-    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your fishing rod and
-    a fish costume. Was one of the prisoners impersonating someone?
+    A big metal chest. Inside you find what might be the prisoners'' belongings. You notice your '),
+    ansi_format([fg(cyan)], 'fishing rod', []),
+    write(' and a fish '),
+    ansi_format([fg(cyan)], 'costume', []),
+    write('. Someone here was a definitely a creative criminal.
     '), nl, !.
 
 inspect(cabinet) :-
-    assert(pickupable(bait)),
+    \+ pickupable(bait),
     write('
-    The fancy cabinet is filled with your strawberry flavoured bait. You''re happy knowing it''s a hit among the fish.
+    Fancy cabinet covered in floral pattern. It''s locked, you will need a key to unlock it.
+    '),
+    nl, !.
+
+inspect(cabinet) :-
+    pickupable(bait),
+    write('
+    The fancy cabinet is filled with your strawberry flavoured '),
+    ansi_format([fg(cyan)], 'bait', []),
+    write('. You''re happy knowing it''s a hit among the fish.
     '), nl, !.
 
 inspect(tables) :-
     write('
-    The tables haven''t been used it a while. It looks like whoever was here left suddenly.
+    The tables are disorganized, with multiple items knocked over. Whoever was here left suddenly.
     '), nl, !.
 
 inspect(shelves) :-
     write('
-    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the pond a few years ago.
+    Multiple cooking utensils lie on the shelves. You notice the old spoon you lost at the lake a few years ago.
     '), nl, !.
 
 inspect(toolbox) :-
     write('
-    Inside you find multiple knives, hammers, ropes and other tools. This might be useful later.
+    Inside you find multiple knives, hammers, '),
+    ansi_format([fg(cyan)], 'ropes ', []),
+    write('and other tools. There is blood on one of the knives.
     '), nl, !.
 
 inspect(mechanic) :-
@@ -569,20 +758,20 @@ inspect(mechanic) :-
     Really strong fish.
     As you look closer you notice his muscles moving under his skin with every subtle move.
     He has tools sticking out of his belt.
-    ').
+    '), nl, !.
 
 inspect(fancy_jeweler) :-
     write('
     Very shiny fish.
     He constantly eyes you up and down as if you''re here to steal his goods.
     He looks very pretentious with some gold scales implants and ton of jewelery on himself.
-    '), nl.
+    '), nl, !.
 
 inspect(shady_dealer) :-
     write('
     Looking at this fish gives you feeling of uneasiness.
     She has wide uncanny smile and smears of what seems to be cake on her face.
-    You begin to wonder if the food is human''s or from human.
+    You begin to wonder if the food is fish''s or from fish.
     '), nl.
 
 inspect(rope) :-
@@ -598,19 +787,49 @@ inspect(lever) :-
 
 inspect(lever) :-
     write('
-    Shiny lever, it seams really big
+    Shiny lever. It''s really big.
     '), nl, !.
 
 inspect(energy_source) :-
     write('
-    Old acumulator, no one here uses them anymore it''s a relic of the past perfect for ancient elevator
+    No one here uses them anymore, it''s a relic of the past perfect for an ancient elevator
     '), nl, !.
 
+inspect(trash_pile) :-
+    write('
+    Really big pile of trash, bigger that you''ve ever seen.
+    You start to wonder how much of water pollution is really human''s dooing, and how much is caused by its rightful inhabitants'), nl, !.
+
+inspect(statue) :-
+    write('
+    At the center, you can see a statue of mighty fish warriors fighting a great shark.
+    Each of them wears a trophy around their neck, which, upon closer inspection,
+    turns out to be a necklace made out of shark''s teeth.
+
+    At the bottom you can see an inscription that says '),
+    ansi_format([bold, fg(magenta)], 'To all fallen to the great shark war', []), nl.
+
+inspect(mechanic) :-
+    pickupable(energy_source),
+    write("You can see him eating your strawberry bait behind a curtain."), nl, !.
+
+
 /* Room descriptions*/
+describe(home) :-
+    write('
+    Your cosy home. It''s warm inside, you wish you could stay here longer, but you need to get going soon.
+    Outside you see the sun rising over the lake.
+    '), nl.
+
+describe(lake) :-
+    write('
+    The lake is peaceful at this hour. You hear a faint sound of the waves crashing and birds chirping.
+    and the water is crystal clear.
+    '), nl.
 
 describe(cell) :-
     write('
-    A damp underwater cell. Not even a bed inside. You hear muffled echoes filling the silence.
+    A damp underwater cell. You hear muffled echoes filling the silence.
     Behind the bars stands, or rather swims, a guard.
     '), nl.
 
@@ -623,10 +842,10 @@ describe(corridor) :-
 describe(abandoned_cell) :-
     write('
     The door to this cell are demolished as if something big crashed into them.
-    It explaines why it''s out of use and open.
+    It explains why it''s out of use and open.
     There is a human '),
     ansi_format([fg(magenta)], 'skeleton', []),
-    write(' near the wall, something''s sticking out of its stomach.
+    write(' near the wall, something''s sticking out of it''s stomach.
     '), nl.
 
 describe(staircase) :-
@@ -650,56 +869,69 @@ describe(kitchen) :-
 
 describe(streets) :-
     write('
-    Normal fishy street.
+    Normal fishy street. There''s a giant statue at the center.
     '), nl.
 
 describe(market) :-
     write('
-    You found yourself at a market.
     There are many merchant''s booths filled with a variety of things that you''ve never seen before.
     You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.
-    Along the road you see fancy jewelery shop and a supermarket with signboard that says '),
-    ansi_format([bold, fg(red)], 'human food', []),
+    Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food'),
     write('. '), nl.
 
 describe(mechanic_shop):-
-    write('Mechanic shop'), nl.
+    write('
+    It''s a tiny shop filled with gears, tools and heavy machinery.
+    You can see a variety of batteries on the top shelf behind the seller.
+    '), nl.
 
-describe(human_food_shop):-
-    write('Human food shop'), nl.
+describe(fish_food_shop) :-
+    write('
+    Shop filled with variety of nostalgic smells and sights. They remind you of your home.
+    Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.
+    You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species.
+    '), nl,
+    write('
+    There''s a note near the counter written with big red letters '),
+    ansi_format([bold, fg(red)], 'STRAWBERRY BAIT SOLD OUT', []), nl, !.
 
 describe(jewelery_shop):-
-    write('Jewelery shop'), nl.
-
+    write('
+    As soon as you walk in you are blinded by an enormous amount of shiny gems.
+    In the center floats a betta fish of outstanding beauty.
+    '), nl.
 
 describe(junkyard) :-
     write('
-    With a ginormous '),
+    What a ginormous '),
     ansi_format([fg(magenta)], 'pile of rubbish', []),
-    write(' you can see something''s shining on the very far tip of this mountain.
+    write('. You can see something shiny on the very far tip of this mountain.
     '), nl.
 
 describe(elevator) :-
     write('
-    You come closer to check out the out of place elevator, it has seen better days, that''s for sure. 
+    You come closer to check out the out of place elevator, it has seen better days, that''s for sure.
     You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?
-    Then it strikes you, sneaking about through the kingdom gained you some precious information. 
+    Then it strikes you, sneaking about through the kingdom gained you some precious information.
     You recognize the elevator as ancient means of transportation that leads to the surface!
     Upon closer examination you notice that mainly the energy source, the lever and the rope are missing.
     Maybe there actually is a way to fix this thing?
     '), nl.
 
+
 describe(outskirts) :-
     write('
-    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hsan''t walked these roads for years. 
+    After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years.
     In the distance you notice a small cottage that stands out in the middle of the nothingness.
     '), nl.
+
 
 describe(elevator_room) :-
     write('
     You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.
-    You''re ready to turn back, but something catches your eye ... an elevator? 
+    You''re ready to turn back, but something catches your eye ... an elevator?
     '), nl.
+
 
 describe(kings_chambers) :-
     write('
@@ -710,16 +942,17 @@ describe(kings_chambers) :-
     '), nl.
 
 quiz :-
+    i_am_at(kings_chambers),
     write('
     "Let''s start with a simple one shall we?"'), nl,
     question(1, 'What is currently the biggest enemy of fishkind?',
         ['a) Octopuses', 'b) Starfish', 'c) Birds', 'd) Sharks'], d),
     write('
-    "Now let''s see how much attention you''ve paid to our locals..."'), nl, 
+    "Now let''s see how much attention you''ve paid to our locals..."'), nl,
     question(2, 'What is fishkind''s favorite bait flavor?',
         ['a) Seaweed', 'b) Banana', 'c) Strawberry', 'd) Apple'], c),
     write('
-    "Now lastly, something about our history..."'), nl, 
+    "Now lastly, something about our history..."'), nl,
     question(3, 'What symbol do fishkind heroes and warriors wear??',
         ['a) A Coral Cane', 'b) A Seaweed Crown', 'c) Mantle', 'd) A Sharktooth necklace'], d),
     write('
@@ -743,34 +976,23 @@ question(Number, Text, Options, CorrectAnswer) :-
     print_options(Options),
     write('> '),
     read(UserInput),
-    normalize_input(UserInput, Answer),
-    ( member(Answer, [a,b,c,d]) ->
-        ( Answer = CorrectAnswer ->
+    ( member(UserInput, [a,b,c,d]) ->
+        ( UserInput = CorrectAnswer ->
             true ;
             fail_quiz
         )
     ; write('Invalid choice. Try again.'), nl, fail ).
 
-print_options([]).
-print_options([H|T]) :-
-    write(H), nl,
-    print_options(T).
-
-normalize_input(Raw, Lower) :-
-    ( atom(Raw) ->
-        downcase_atom(Raw, Lower)
-    ; string(Raw) ->
-        string_lower(Raw, Str),
-        atom_string(Lower, Str)
-    ; Lower = ''
-    ).
+print_options(Options) :-
+    forall(member(Opt, Options), (write(Opt), nl)).
 
 fail_quiz :-
     nl,
-    write('The court gasps. The King slams his trident. "Wrong."
+    write('
+    The court gasps. The King slams his trident. "Wrong."
     You have just forfeited you final chance at salvation.
     The King''s trident starts emanating light. You can feel your body change.
-    You can feel your lungs collapsing, openings opening up on your neck. 
+    You can feel your lungs collapsing, holes opening up on your neck.
     You lose your fingers and feet. You have now become a fish.
     "How does it feel becoming something you''ve hunted for so long! Enjoy the rest of your life in this kingdom!"
     You have lost, there is nothing to do now but spend the rest of your life as a fish..."
