@@ -5,6 +5,10 @@ data Person = Person {
     personDescription :: [String]
 } deriving (Eq, Ord)
 
+
+instance Show Person where
+    show person = unlines $ personDescription person
+
 cat :: Person
 cat = Person {
     personName = "cat",
@@ -17,4 +21,10 @@ guard = Person {
     personDescription = [
     "It seems to be a pufferfish warrior. You wonder how large he gets when fighting.",
     "A key hangs on his fin. He seems very anxious, maybe you could say something to distract him."]
+}
+
+king :: Person
+king = Person {
+    personName = "king",
+    personDescription = ["king"]
 }

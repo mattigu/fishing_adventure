@@ -16,7 +16,7 @@ data Location = Location {
     items :: Set.Set Item,
     objects :: Set.Set Object,
     persons :: Set.Set Person
-}
+}deriving Eq
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = unlines $ locDescription loc
@@ -211,6 +211,7 @@ market = Location {
     items = Set.fromList [],
     objects = Set.fromList [],
     persons = Set.fromList [],
+
     locDescription = ["There are many merchant''s booths filled with a variety of things that you''ve never seen before.",
     "You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.",
     "Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
@@ -304,7 +305,7 @@ elevator_room = Location {
 
 outskirts ::Location
 outskirts = Location {
-    locName = "Outskirts",
+    locName = "outskirts",
     paths =
         Map.fromList
             [
@@ -312,7 +313,7 @@ outskirts = Location {
                 ("w", streets)
 
             ],
-    items = Set.fromList [],
+    items = Set.fromList [energySource, lever, rope, sharkneck],
     objects = Set.fromList [],
     persons = Set.fromList [],
     locDescription = [
@@ -332,7 +333,11 @@ kings_chambers = Location {
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
-    persons = Set.fromList [],
+    persons = Set.fromList [king],
     locDescription = [
-        "streets"]
+    "The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.",
+    "You are now standing before the King himself and his court.",
+    "This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.",
+    "You feel a sense of dread as you understand the weight of the situation you''re in.\\n"
+]
 }
