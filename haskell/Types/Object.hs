@@ -78,3 +78,11 @@ toolbox = Object {
     "Inside you find multiple knives, hammers, a" ++ colorText Red "rope" ++ "and other tools",
     "There is blood on one of the knives"]
 }
+
+cabinet :: Object
+cabinet = Object {
+    objectName = "cabinet",
+    objectDescription = [
+        "Fancy cabinet covered in floral pattern. It''s locked, you will need a key to unlock it."
+    ]
+}
