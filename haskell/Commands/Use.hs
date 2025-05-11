@@ -5,6 +5,9 @@ import Types.Location
 import Types.Item
 import Types.Inventory
 import Types.WorldEntity
+import Types.Fact
+import Types.Color
+import Types.Object
 import Utils.PrintUtils
 
 import qualified Data.Map as Map
@@ -37,7 +40,10 @@ use name obj state =
 
 useItemOn :: String -> String -> State -> IO State
 useItemOn "fishing rod" "water" state = do
-    let text = [
+    printLines text
+    return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state }
+    where
+        text = [
             "It's a good day. You pull fish after fish with no sign of stopping.",
             "After a few hours you cast your fishing rod one last time.",
             "",
@@ -45,13 +51,54 @@ useItemOn "fishing rod" "water" state = do
             "but refusing to let go, you get pulled inside the water.",
             "",
             "You crossed the line with fishing today, human. You'll stay here until the king has time to proceed with your execution."]
-    printLines text
-    return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state}
+
+useItemOn "cell key" "door" state = do
+    case isFactTrue CellUnlocked $ facts state of
+        True -> do
+            putStrLn "It's already open"
+            return state
+        _ -> do
+            printLines text
+            return newState{ facts = addFact CellUnlocked $ facts state }
+    where
+        text = ["You open the cell."]
+        newLocation = addPath ("n", locName prison_corridor) $ currentLocation state
+        newState = updateLocations newLocation state
+
+useItemOn "fishing rod" "hole" state = do
+    case isFactTrue GotNecklace $ facts state of
+        True -> do
+            putStrLn "You already checked it"
+            return state
+        _ -> do
+            printLines text
+            return state{ inventory = newInventory, facts = addFact GotNecklace $ facts state}
+    where
+        text = [
+            "After multiple minutes of frustration you succeed. It''s just a big tooth on a string.",
+            "Disappointed, you put it into your pocket."]
+        newInventory = addItem sharktooth_necklace $ inventory state
 
 useItemOn "cabinet key" "cabinet" state = do
-    let text = ["a"]
-    printLines text
-    return state
+    case isFactTrue CabinetUnlocked $ facts state of
+        True -> do
+            putStrLn "It's already unlocked"
+            return state
+        _ -> do
+            printLines text
+            return newStateFinal { facts = addFact CabinetUnlocked $ facts state }
+    where
+        text = ["The cabinet opens with a quiet click."]
+        currLoc = currentLocation state
+        updatedLoc = addToLocation strawberry_bait currLoc
+        updatedLoc1 = deleteFromLocation cabinet updatedLoc
+        newCabinet = cabinet{objectDescription =
+            ["The fancy cabinet is filled with your strawberry flavoured " ++ colorText Red "bait" ++ ".",
+            "You''re happy knowing it''s a hit among the fish"]}
+        updatedLoc2 = addToLocation newCabinet updatedLoc1
+        newState = updateLocations updatedLoc2 state
+        newStateFinal = updateObjects newCabinet newState
+
 
 useItemOn name obj state = do
     putStrLn $ name ++ obj

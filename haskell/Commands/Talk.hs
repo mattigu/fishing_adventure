@@ -17,11 +17,11 @@ talk name state =
             putStrLn $ "Talking to " ++ name
             newState <- talkWith name state
             return newState
-        Just _ -> do
-            putStrLn $ "Can't talk"
-            return state
         Nothing -> do
             putStrLn $ "Person doesn't exist"
+            return state
+        _ -> do
+            putStrLn $ "Can't talk"
             return state
     where
         currLoc = currentLocation state
@@ -89,6 +89,9 @@ talkWith "mechanic" state = do
 talkWith "fancy jeweler" state = do
     printLines [
         "You can''t afford anything in this shop. Get out. >:("]
+    return state
+
+talkWith person state = do
     return state
 
 kingdialogue :: [String]

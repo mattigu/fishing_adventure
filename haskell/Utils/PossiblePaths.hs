@@ -14,5 +14,5 @@ possiblePaths state = do
     where
         currentLocationPaths = Map.toList (paths $ currentLocation state)
         printRow (direction, location) =
-            putStrLn $ direction ++ " - " ++ colorText Red (locName location)
+            putStrLn $ direction ++ " - " ++ colorText Red location
 
