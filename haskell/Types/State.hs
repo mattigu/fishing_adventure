@@ -5,6 +5,7 @@ import Types.Item
 import Types.Location
 import Types.Object
 import Types.Person
+import Types.Fact
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -15,12 +16,13 @@ data State = State {
     nameToLocation :: Map.Map String Location,
     nameToItem :: Map.Map String Item,
     nameToObject :: Map.Map String Object,
-    nameToPerson :: Map.Map String Person
+    nameToPerson :: Map.Map String Person,
+    facts :: Facts
 }
 
 initState :: IO State
 initState = do
-    let startLocation = home
+    let startLocatio = home
 
     -- Lists for automatic Map generation
     let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
@@ -29,8 +31,9 @@ initState = do
     let persons = [cat, guard]
 
     return State {
-        currentLocation = startLocation,
+        currentLocation = startLocatio,
         inventory = Inventory Set.empty,
+        facts = Facts Set.empty,
         nameToLocation = Map.fromList $ map (\loc -> (locName loc, loc)) locations,
         nameToItem = Map.fromList $ map (\item -> (itemName item, item)) items,
         nameToObject = Map.fromList $ map (\object -> (objectName object, object)) objects,
