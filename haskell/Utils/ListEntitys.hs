@@ -15,6 +15,6 @@ listEntitys location = do
     mapM_ putStrLn coloredNames
     where
         objList = Set.toList $ objects location
-        itemList = Set.toList $ items location
+        itemList = Set.toList $ Set.filter isVisible $ items location
         personList = Set.toList $ persons location
 
