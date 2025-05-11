@@ -12,7 +12,7 @@ import qualified Data.Set as Set
 data Location = Location {
     locName :: String,
     locDescription :: [String],
-    paths :: Map.Map String Location,
+    paths :: Map.Map String String,
     items :: Set.Set Item,
     objects :: Set.Set Object,
     persons :: Set.Set Person
@@ -25,7 +25,7 @@ deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =
     location {items = Set.delete item (items location)}
 
-addPath:: (String, Location) -> Location -> Location
+addPath:: (String, String) -> Location -> Location
 addPath (direction, destination) location =
     location{
         paths = Map.insert direction destination $ paths location
@@ -37,7 +37,7 @@ home = Location {
     paths =
         Map.fromList
             [
-                ("n", lake)
+                ("n", locName lake)
             ],
     items = Set.fromList [fishing_rod],
     objects = Set.fromList [],
@@ -53,7 +53,7 @@ lake = Location {
     paths =
         Map.fromList
             [
-                ("s", home)
+                ("s",locName home)
             ],
     items = Set.fromList [],
     objects = Set.fromList [water],
@@ -83,9 +83,9 @@ prison_corridor = Location {
     paths =
         Map.fromList
             [
-                ("n", abandoned_cell),
-                ("s", cell),
-                ("w", staircase)
+                ("n", locName abandoned_cell),
+                ("s", locName cell),
+                ("w", locName staircase)
             ],
     items = Set.fromList [],
     objects = Set.fromList [historical_painting],
@@ -101,7 +101,7 @@ abandoned_cell = Location {
     paths =
         Map.fromList
             [
-                ("s", prison_corridor)
+                ("s", locName prison_corridor)
             ],
     items = Set.fromList [],
     objects = Set.fromList [hole],
@@ -118,8 +118,8 @@ staircase = Location {
     paths =
         Map.fromList
             [
-                ("e", prison_corridor),
-                ("u", hall)
+                ("e", locName prison_corridor),
+                ("u", locName hall)
             ],
     items = Set.fromList [fish_costume],
     objects = Set.fromList [chest],
@@ -134,8 +134,8 @@ hall = Location {
     paths =
         Map.fromList
             [
-                ("d", staircase),
-                ("e", kitchen)
+                ("d", locName staircase),
+                ("e", locName kitchen)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -154,8 +154,8 @@ kitchen = Location {
     paths =
         Map.fromList
             [
-                ("w", hall),
-                ("n", streets)
+                ("w", locName hall),
+                ("n", locName streets)
             ],
     items = Set.fromList [rope],
     objects = Set.fromList [shelves, toolbox, tables],
@@ -170,7 +170,7 @@ fish_food_shop = Location {
     paths =
         Map.fromList
             [
-                ("e", market)
+                ("e", locName market)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -186,10 +186,10 @@ streets = Location {
     paths =
         Map.fromList
             [
-                ("s", kitchen),
-                ("w", junkyard),
-                ("n", market),
-                ("e", outskirts)
+                ("s", locName kitchen),
+                ("w", locName junkyard),
+                ("n", locName market),
+                ("e", locName outskirts)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -197,16 +197,16 @@ streets = Location {
     locDescription = ["Normal fishy street. There''s a giant statue at the center."]
 }
 
-market ::Location
+market :: Location
 market = Location {
     locName = "Market",
     paths =
         Map.fromList
             [
-                ("s", streets),
-                ("n", mechanic_shop),
-                ("w", fish_food_shop),
-                ("e", jewelry_shop)
+                ("s", locName streets),
+                ("n", locName mechanic_shop),
+                ("w", locName fish_food_shop),
+                ("e", locName jewelry_shop)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -217,13 +217,13 @@ market = Location {
     ]
 }
 
-mechanic_shop ::Location
+mechanic_shop :: Location
 mechanic_shop = Location {
     locName = "Mechanic shop",
     paths =
         Map.fromList
             [
-                ("s", market)
+                ("s", locName market)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -233,13 +233,13 @@ mechanic_shop = Location {
     ]
 }
 
-jewelry_shop ::Location
+jewelry_shop :: Location
 jewelry_shop = Location {
     locName = "Jewelry shop",
     paths =
         Map.fromList
             [
-                ("w", market)
+                ("w", locName market)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -249,13 +249,13 @@ jewelry_shop = Location {
     ]
 }
 
-junkyard ::Location
+junkyard :: Location
 junkyard = Location {
     locName = "Junkyard",
     paths =
         Map.fromList
             [
-                ("e", streets)
+                ("e", locName streets)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -263,13 +263,13 @@ junkyard = Location {
     locDescription = ["What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."]
 }
 
-elevator ::Location
+elevator :: Location
 elevator = Location {
     locName = "Elevator",
     paths =
         Map.fromList
             [
-                ("s", elevator_room)
+                ("s", locName elevator_room)
             ],
     items = Set.fromList [],
     objects = Set.fromList [],
@@ -283,14 +283,14 @@ elevator = Location {
     "Maybe there actually is a way to fix this thing?"]
 }
 
-elevator_room ::Location
+elevator_room :: Location
 elevator_room = Location {
     locName = "Elevator room",
     paths =
         Map.fromList
             [
-                ("s", outskirts),
-                ("n", elevator)
+                ("s", locName outskirts),
+                ("n", locName elevator)
 
             ],
     items = Set.fromList [],
@@ -308,8 +308,8 @@ outskirts = Location {
     paths =
         Map.fromList
             [
-                ("n", elevator_room),
-                ("w", streets)
+                ("n", locName elevator_room),
+                ("w", locName streets)
 
             ],
     items = Set.fromList [],

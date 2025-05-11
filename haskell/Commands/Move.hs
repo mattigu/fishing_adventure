@@ -35,4 +35,7 @@ go direction state = do
 
     where
         startLocation = currentLocation state
-        targetLocation = Map.lookup direction (paths startLocation)
+        targetLocationName = case Map.lookup direction (paths startLocation) of
+            Just name -> name
+            _ -> ""
+        targetLocation = Map.lookup targetLocationName (nameToLocation state)

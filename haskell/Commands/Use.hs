@@ -62,7 +62,7 @@ useItemOn "cell key" "door" state = do
             return newState{ facts = addFact CellUnlocked $ facts state }
     where
         text = ["You open the cell."]
-        newLocation = addPath ("n", prison_corridor) $ currentLocation state
+        newLocation = addPath ("n", locName prison_corridor) $ currentLocation state
         newState = updateLocations newLocation state
 
 useItemOn "fishing rod" "hole" state = do
