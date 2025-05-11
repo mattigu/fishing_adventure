@@ -1,6 +1,6 @@
 module Commands.Move where
 
--- import System.Exit (exitSuccess)
+import System.Exit (exitSuccess)
 
 import Types.State
 import Types.Location
@@ -24,7 +24,7 @@ go direction state = do
                 "no" -> do
                     printLines ["You decide to take a day off and stay home. Nothing unusual happens that day.",
                         "THE END - Lazy ending"]
-                    -- exitSuccess
+                    exitSuccess
         -- Normal use case
         Just targetLocation -> do
             return state {currentLocation = targetLocation}

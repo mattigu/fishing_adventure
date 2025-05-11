@@ -37,7 +37,10 @@ use name obj state =
 
 useItemOn :: String -> String -> State -> IO State
 useItemOn "fishing rod" "water" state = do
-    let text = [
+    printLines text
+    return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state }
+    where
+        text = [
             "It's a good day. You pull fish after fish with no sign of stopping.",
             "After a few hours you cast your fishing rod one last time.",
             "",
@@ -45,8 +48,32 @@ useItemOn "fishing rod" "water" state = do
             "but refusing to let go, you get pulled inside the water.",
             "",
             "You crossed the line with fishing today, human. You'll stay here until the king has time to proceed with your execution."]
+
+useItemOn "cell key" "door" state = do
     printLines text
-    return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state}
+    return newState
+    where
+        text = ["You open the cell."]
+        newLocation = addPath ("n", prison_corridor) $ currentLocation state
+        newState = updateLocations newLocation state
+
+useItemOn "fishing rod" "hole" state = do
+    printLines text
+    return state{ inventory = newInventory }
+    where
+        text = [
+            "After multiple minutes of frustration you succeed. It''s just a big tooth on a string.",
+            "Disappointed, you put it into your pocket."]
+        newInventory = addItem sharktooth_necklace $ inventory state
+
+useItemOn "cabinet key" "cabinet" state = do
+    printLines text
+    return state{ inventory = newInventory }
+    where
+        text = [
+            ""]
+        newInventory = addItem sharktooth_necklace $ inventory state
+
 
 useItemOn name obj state = do
     putStrLn $ name ++ obj
