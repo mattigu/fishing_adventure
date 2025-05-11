@@ -5,6 +5,7 @@ module Main where
 import Commands
 import Types.State
 import Utils.SplitAtWord
+import Utils.PrintUtils
 
 introductionText = [
     "Introduction"
@@ -22,8 +23,6 @@ instructionsText = [
     ]
 
 -- print strings from list in separate lines
-printLines :: [String] -> IO ()
-printLines xs = putStr (unlines xs)
 
 printIntroduction = printLines introductionText
 printInstructions = printLines instructionsText

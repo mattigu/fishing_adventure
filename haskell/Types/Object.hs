@@ -3,11 +3,11 @@ module Types.Object where
 
 data Object = Object {
     objectName :: String,
-    objectDescription :: String
+    objectDescription :: [String]
 } deriving (Eq, Ord)
 
 hole :: Object
 hole = Object {
     objectName = "hole",
-    objectDescription = "hole"
+    objectDescription = ["hole"]
 }

@@ -1,7 +1,8 @@
 module Types.Location where
--- DON'T COPY OVER NEW ROOM DESCRIPTIONS AS I MIGHT CHANGE THE FORMATTING LATER
+
 import Types.Item
 import Types.Object
+import Types.Person
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -11,8 +12,8 @@ data Location = Location {
     locDescription :: String,
     paths :: Map.Map String Location,
     items :: Set.Set Item,
-    objects :: Set.Set Object
-    -- npcs :: Set.Set NPC
+    objects :: Set.Set Object,
+    persons :: Set.Set Person
 }
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
@@ -22,9 +23,6 @@ deleteItemFromLocation :: Item -> Location -> Location
 deleteItemFromLocation item location =
     location {items = Set.delete item (items location)}
 
-
--- Descriptions should be changed to [String] which uses print lines to avoid using \n\
--- They could also be a separate type to help with coloring
 
 home :: Location
 home = Location {
