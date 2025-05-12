@@ -80,23 +80,27 @@ talkWith "shady dealer" state = do
 talkWith "mechanic" state = do
     -- will add no costume not noticed note later
     let inv = inventory state
-    if isInInventory energySource inv then do
-        printLines [
-                "nom nom nom"]
-        return state
-    else do
-        printLines [
-                "The energy source you're looking for is ancient.",
-                "Bring me something tasty and I'll see what I can do."]
-        if isInInventory strawberry_bait inv then do
+    if isFactTrue WearingCostume $ facts state then do
+        if isInInventory energySource inv then do
             printLines [
-                    "/You take out a strawberry bait from your pocket/",
-                    "",
-                    "How did you get that!? Are you sure about this deal?",
-                    "Anyway here is your " ++ colorText Green "energy source" ++ ". It was a pleasure doing business with you."]
-            return state{inventory = addItem energySource $ deleteItem strawberry_bait $ inventory state}
-        else do
+                    "nom nom nom"]
             return state
+        else do
+            printLines [
+                    "The energy source you're looking for is ancient.",
+                    "Bring me something tasty and I'll see what I can do."]
+            if isInInventory strawberry_bait inv then do
+                printLines [
+                        "/You take out a strawberry bait from your pocket/",
+                        "",
+                        "How did you get that!? Are you sure about this deal?",
+                        "Anyway here is your " ++ colorText Green "energy source" ++ ". It was a pleasure doing business with you."]
+                return state{inventory = addItem energySource $ deleteItem strawberry_bait $ inventory state}
+            else do
+                return state
+    else do
+        printLines ["Sorry, I don't do business with humans"]
+        return state
 
 talkWith "fancy jeweler" state = do
     printLines [
