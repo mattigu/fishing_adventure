@@ -108,4 +108,15 @@ useItemOn name obj state = do
     return state
 
 useItem :: String -> State -> IO State
+useItem "cake" state = do
+    let text = [
+            "",
+            "You start eating the fishiest cake of your life, both literally and metaphorically.",
+            "You nearly chip your tooth on something hard.",
+            "",
+            "It's a cabinet key.",
+            "You pick it up."]
+    printLines text
+    return state{ inventory = addItem cabinet_key $ deleteItem cake $ inventory state}
+
 useItem item state = do return state

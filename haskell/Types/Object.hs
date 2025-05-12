@@ -48,6 +48,16 @@ historical_painting = Object {
     "The great shark war 1986, Leonardo da Fin-ci."]
 }
 
+skeleton :: Object
+skeleton = Object {
+    objectName = "skeleton",
+    objectDescription = [
+            "It's a human skeleton.",
+            "It seems to be have been laying here for a while.",
+            "It has rusty helmet that's stuck to its head.",
+            "On closer inspection you see some kind of shema and an old crumpled note stuck in it's stomach"]
+}
+
 chest :: Object
 chest = Object {
     objectName = "chest",

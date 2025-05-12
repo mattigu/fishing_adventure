@@ -29,6 +29,28 @@ cell_key = Item {
     isVisible = True
 }
 
+schema :: Item
+schema = Item {
+    itemName = "schema",
+    itemDescription = [
+            "It's a schema of an ancient elevator that leads to the surface.",
+            "There are some parts marked with red circles, maybe a note can explain what they mean."],
+    isVisible = False
+}
+
+note :: Item
+note = Item {
+    itemName = "note",
+    itemDescription = [
+            "I cannot escape them they''ll catch me soon, to whoever finds this note,",
+            "here are parts needed to fix the elevator:",
+            "    - rope",
+            "    - energy source",
+            "    - lever",
+            "Maybe you''ll have more luck than i did."],
+    isVisible = False
+}
+
 fish_costume :: Item
 fish_costume = Item {
     itemName = "fish costume",
@@ -61,5 +83,26 @@ rope :: Item
 rope = Item {
     itemName = "rope",
     itemDescription = ["Long sturdy rope, perfect for lifting heavy machinery."],
+    isVisible = False
+}
+
+energySource:: Item
+energySource = Item {
+    itemName = "energySource",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
+
+lever :: Item
+lever = Item {
+    itemName = "lever",
+    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
+    isVisible = True
+}
+
+cake :: Item
+cake = Item {
+    itemName = "cake",
+    itemDescription = ["cake"],
     isVisible = False
 }

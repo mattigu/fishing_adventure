@@ -178,9 +178,9 @@ fish_food_shop = Location {
             [
                 ("e", locName market)
             ],
-    items = Set.fromList $ map itemName [],
+    items = Set.fromList $ map itemName [cake],
     objects = Set.fromList $ map objectName [],
-    persons = Set.fromList $ map personName [],
+    persons = Set.fromList $ map personName [shady_dealer],
     locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
     "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
     "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
@@ -231,9 +231,9 @@ mechanic_shop = Location {
             [
                 ("s", locName market)
             ],
-    items = Set.fromList $ map itemName [],
+    items = Set.fromList $ map itemName [energySource],
     objects = Set.fromList $ map objectName [],
-    persons = Set.fromList $ map personName [],
+    persons = Set.fromList $ map personName [mechanic],
     locDescription = ["It''s a tiny shop filled with gears, tools and heavy machinery.",
     "You can see a variety of batteries on the top shelf behind the seller."
     ]
@@ -249,7 +249,7 @@ jewelry_shop = Location {
             ],
     items = Set.fromList $ map itemName [],
     objects = Set.fromList $ map objectName [],
-    persons = Set.fromList $ map personName [],
+    persons = Set.fromList $ map personName [fancy_jeweler],
     locDescription = ["As soon as you walk in you are blinded by an enormous amount of shiny gems.",
     "In the center floats a betta fish of outstanding beauty."
     ]
@@ -336,9 +336,13 @@ kings_chambers = Location {
             [
 
             ],
-    items = Set.fromList [],
-    objects = Set.fromList [],
-    persons = Set.fromList [],
+    items = Set.fromList $ map itemName [],
+    objects = Set.fromList $ map objectName [],
+    persons = Set.fromList $ map personName [king],
     locDescription = [
-        "streets"]
+    "The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.",
+    "You are now standing before the King himself and his court.",
+    "This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.",
+    "You feel a sense of dread as you understand the weight of the situation you''re in.\\n"
+]
 }
