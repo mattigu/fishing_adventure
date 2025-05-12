@@ -137,4 +137,10 @@ useItem "cake" state = do
     printLines text
     return state{ inventory = addItem cabinet_key $ deleteItem cake $ inventory state}
 
+useItem "fish costume" state = do
+    printLines text
+    return state { facts = addFact WearingCostume $ facts state }
+    where
+        text = ["It's a tight fit but you manage to put it on."]
+
 useItem item state = do return state
