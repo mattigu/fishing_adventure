@@ -78,7 +78,7 @@ strawberry_bait :: Item
 strawberry_bait = Item {
     itemName = "bait",
     itemDescription = ["'I need to buy this stuff more often', you think to yourself."],
-    isVisible = True
+    isVisible = False
 }
 
 rope :: Item
@@ -90,7 +90,7 @@ rope = Item {
 
 energySource:: Item
 energySource = Item {
-    itemName = "energySource",
+    itemName = "energy source",
     itemDescription = ["No one here uses them anymore, it''s a relic of the past perfect for an" ++ colorText Blue "ancient elevator"],
     isVisible = False
 }
