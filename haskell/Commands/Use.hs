@@ -16,11 +16,11 @@ use :: String -> String -> State -> IO State
 use name obj state =
     case item of
         Just item | (isInInventory item inv) && (obj == " ") -> do
-            putStrLn $ "Used " ++ name
+            putStrLn $ ""
             newState <- useItem name state
             return newState
         Just item | (isInInventory item inv) && isHere -> do
-            putStrLn $ "Used " ++ name ++ " on " ++ obj
+            putStrLn $ ""
             newState <- useItemOn name obj state
             return newState
         Just _ -> do
@@ -80,7 +80,7 @@ useItemOn "fishing rod" "hole" state = do
             return state{ inventory = newInventory, facts = addFact GotNecklace $ facts state}
     where
         text = [
-            "After multiple minutes of frustration you succeed. It''s just a big tooth on a string.",
+            "After multiple minutes of frustration you succeed. It's just a " ++ colorText Green "big tooth on a string" ++ ".",
             "Disappointed, you put it into your pocket."]
         newInventory = addItem sharktooth_necklace $ inventory state
 
@@ -97,8 +97,8 @@ useItemOn "cabinet key" "cabinet" state = do
         currLoc = currentLocation state
         updatedLoc = addToLocation strawberry_bait currLoc
         newCabinet = cabinet{objectDescription =
-            ["The fancy cabinet is filled with your strawberry flavoured " ++ colorText Red "bait" ++ ".",
-            "You''re happy knowing it''s a hit among the fish"]}
+            ["The fancy cabinet is filled with your strawberry flavoured " ++ colorText Green "bait" ++ ".",
+            "You're happy knowing it's a hit among the fish"]}
         newState = updateLocations updatedLoc state
         newStateFinal = updateObjects newCabinet newState
 
@@ -107,7 +107,7 @@ useItemOn "fishing rod" "trash pile" state = do
     case (not (isFactTrue TriedFishingLever $ facts state)) of
         True -> do
             printLines [
-                "You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again"]
+                "You were too weak and your aim isn't that great, you must lock in and use some force and focus. Try again"]
             let newFacts = addFact TriedFishingLever $ facts state
             return state{ facts=newFacts }
         False -> do
@@ -117,8 +117,8 @@ useItemOn "fishing rod" "trash pile" state = do
                 return state
             else do
                 printLines [
-                    "The hook perfectly wraps around the lever and you pull it down.",
-                    "You you acquire lever."]
+                    "The hook perfectly wraps around the " ++ colorText Green "lever" ++ " and you pull it down.",
+                    "You you acquire " ++ colorText Green "lever" ++ "."]
                 return state{inventory = addItem lever $ inventory state}
 
 useItemOn name obj state = do
@@ -132,7 +132,7 @@ useItem "cake" state = do
             "You start eating the fishiest cake of your life, both literally and metaphorically.",
             "You nearly chip your tooth on something hard.",
             "",
-            "It's a cabinet key.",
+            "It's a " ++ colorText Green "cabinet key",
             "You pick it up."]
     printLines text
     return state{ inventory = addItem cabinet_key $ deleteItem cake $ inventory state}

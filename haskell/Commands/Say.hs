@@ -17,7 +17,7 @@ say what state = do
                 "You start shouting 'SHAAAARKS!!'",
                 "",
                 "In preparation the guard suddenly puffs up to several times his original size. He is now firmly",
-                "stuck in the corridor between prison bars from both sides. You notice that the " ++ colorText Blue "cell key" ++ " is now within your reach."]
+                "stuck in the corridor between prison bars from both sides. You notice that the " ++ colorText Green "cell key" ++ " is now within your reach."]
             let updatedLocation = addToLocation cell_key currLoc
             let finalLocation = addPath ("n", locName prison_corridor) updatedLocation
             let newFacts = addFact SaidShark $ facts state

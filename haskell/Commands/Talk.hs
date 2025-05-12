@@ -18,7 +18,7 @@ talk :: String -> State -> IO State
 talk name state =
     case person of
         Just person | isEntityInLocation person currLoc -> do
-            putStrLn $ "Talking to " ++ name
+            putStrLn $ ""
             newState <- talkWith name state
             return newState
         Nothing -> do
@@ -58,14 +58,14 @@ talkWith "shady dealer" state = do
         return state
     else do
         let text = [
-                "Hello my dear, *looks at you as if she'd like to eat you whole* would you like some cake?"]
+                "Hello my dear, *looks at you as if she'd like to eat you whole* would you like some " ++ colorText Red "cake" ++ "?"]
         printLines text
         answer <- askYesNo
 
         if answer == "yes" then do
             printLines [
                     "'Yes' you say with a bit shaky voice",
-                    "'enjoy your cake >:)' she says"]
+                    "'enjoy your " ++ colorText Red "cake" ++ " >:)' she says"]
             return state{ inventory = addItem cake $ inventory state}
         else do
             if answer == "no" then do
@@ -86,21 +86,21 @@ talkWith "mechanic" state = do
         return state
     else do
         printLines [
-                "The energy source you''re looking for is ancient.",
-                "Bring me something tasty and I''ll see what I can do."]
+                "The energy source you're looking for is ancient.",
+                "Bring me something tasty and I'll see what I can do."]
         if isInInventory strawberry_bait inv then do
             printLines [
                     "/You take out a strawberry bait from your pocket/",
                     "",
                     "How did you get that!? Are you sure about this deal?",
-                    "Anyway here is your energy source. It was a pleasure doing business with you."]
+                    "Anyway here is your " ++ colorText Green "energy source" ++ ". It was a pleasure doing business with you."]
             return state{inventory = addItem energySource $ deleteItem strawberry_bait $ inventory state}
         else do
             return state
 
 talkWith "fancy jeweler" state = do
     printLines [
-        "You can''t afford anything in this shop. Get out. >:("]
+        "You can't afford anything in this shop. Get out. >:("]
     return state
 
 talkWith person state = do
@@ -108,10 +108,10 @@ talkWith person state = do
 
 kingdialogue :: [String]
 kingdialogue =
-  [ "Ah so you''re the rumored human criminal I''ve heard about, not only have you killed thousands of ours, but now you''re trying to escape as well?",
-    "HA, well it''s time to stop your little charade!",
+  [ "Ah so you're the rumored human criminal I've heard about, not only have you killed thousands of ours, but now you're trying to escape as well?",
+    "HA, well it's time to stop your little charade!",
     "You start pleading to the king that you had no idea that fish were sentient,  had families and communities.",
-    "My eyes have been opened! I''ve learned so much since coming here! I would never kill fish again!",
-    "'Oh?'-the King grunts 'Let''s put that to the test then, I''ll ask you three questions, miss even one, and you won''t like what happens next!'",
-    "You have just been given a once in a lifetime chance, don''t mess it up."
+    "My eyes have been opened! I've learned so much since coming here! I would never kill fish again!",
+    "'Oh?'-the King grunts 'Let's put that to the test then, I'll ask you three questions, miss even one, and you won't like what happens next!'",
+    "You have just been given a once in a lifetime chance, don't mess it up."
   ]
