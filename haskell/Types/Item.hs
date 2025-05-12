@@ -1,5 +1,7 @@
 module Types.Item where
 
+import Types.Color
+
 data Item = Item {
     itemName :: String,
     itemDescription :: [String],
@@ -33,9 +35,9 @@ schema :: Item
 schema = Item {
     itemName = "schema",
     itemDescription = [
-            "It's a schema of an ancient elevator that leads to the surface.",
+            "It's a schema of an " ++ colorText Blue "ancient elevator" ++ " that leads to the surface.",
             "There are some parts marked with red circles, maybe a note can explain what they mean."],
-    isVisible = False
+    isVisible = True
 }
 
 note :: Item
@@ -44,11 +46,11 @@ note = Item {
     itemDescription = [
             "I cannot escape them they''ll catch me soon, to whoever finds this note,",
             "here are parts needed to fix the elevator:",
-            "    - rope",
-            "    - energy source",
-            "    - lever",
+            colorText Green "    - rope",
+            colorText Green "    - energy source",
+            colorText Green "    - lever",
             "Maybe you''ll have more luck than i did."],
-    isVisible = False
+    isVisible = True
 }
 
 fish_costume :: Item
@@ -89,15 +91,15 @@ rope = Item {
 energySource:: Item
 energySource = Item {
     itemName = "energySource",
-    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
-    isVisible = True
+    itemDescription = ["No one here uses them anymore, it''s a relic of the past perfect for an" ++ colorText Blue "ancient elevator"],
+    isVisible = False
 }
 
 lever :: Item
 lever = Item {
     itemName = "lever",
-    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
-    isVisible = True
+    itemDescription = ["Comically large lever"],
+    isVisible = False
 }
 
 cake :: Item

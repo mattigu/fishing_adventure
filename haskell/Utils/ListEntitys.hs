@@ -12,8 +12,13 @@ import qualified Data.Map as Map
 
 listEntitys:: Location -> State -> IO ()
 listEntitys location state = do
-    let names = objList ++ itemList ++ personList
-    let coloredNames = map (colorText Blue) names
+    let names = objList
+    let names2 = itemList
+    let names3 = personList
+    let coloredNames1 = map (colorText Yellow) names
+    let coloredNames2 = map (colorText Green) names2
+    let coloredNames3 = map (colorText Cyan) names3
+    let coloredNames = coloredNames1 ++ coloredNames2 ++ coloredNames3
     mapM_ putStrLn coloredNames
     where
         objList = Set.toList $ objects location

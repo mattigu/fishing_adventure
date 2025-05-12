@@ -49,7 +49,7 @@ home = Location {
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [cat],
     locDescription = [
-    "Your cosy home. It''s warm inside, you wish you could stay here longer",
+    "Your cosy home. It's warm inside, you wish you could stay here longer",
     "but you need to get going soon. Outside you see the sun rising over the lake."]
 }
 
@@ -80,7 +80,7 @@ cell = Location {
     persons = Set.fromList $ map personName [guard],
     locDescription = [
     "A damp underwater cell. You hear muffled echoes filling the silence.",
-    "Behind the bars stands, or rather swims, a guard."]
+    "Behind the bars stands, or rather swims, a " ++ colorText Cyan "guard" ++ "."]
 }
 
 prison_corridor :: Location
@@ -109,13 +109,13 @@ abandoned_cell = Location {
             [
                 ("s", locName prison_corridor)
             ],
-    items = Set.fromList $ map itemName [],
-    objects = Set.fromList $ map objectName [hole],
+    items = Set.fromList $ map itemName [note, schema],
+    objects = Set.fromList $ map objectName [hole, skeleton],
     persons = Set.fromList $ map personName [],
     locDescription = [
     "The door to this cell are demolished as if something big crashed into them.",
-    "It explains why it''s out of use and open. There is a human skeleton near the wall.",
-    "Something''s sticking out of it''s stomach."]
+    "It explains why it's out of use and open. There is a human " ++ colorText Yellow "skeleton" ++ " near the wall.",
+    "Something's sticking out of it's stomach."]
 }
 
 staircase :: Location
@@ -183,7 +183,9 @@ fish_food_shop = Location {
     persons = Set.fromList $ map personName [shady_dealer],
     locDescription = ["Shop filled with variety of nostalgic smells and sights. They remind you of your home.",
     "Apart from regular fish food you can see jars filled with bigos and pierogies, alongside all sorts of sweets froms your homeland.",
-    "You didn''t know fish liked bigos. The taste of it truly unites everyone regardless of species."
+    "You didn't know fish liked bigos. The taste of it truly unites everyone regardless of species.",
+    "There's a note near the counter written with big red letters",
+    colorText Red "'STRAWBERRY BAIT SOLD OUT'"
     ]
 }
 streets :: Location
@@ -198,9 +200,9 @@ streets = Location {
                 ("e", locName outskirts)
             ],
     items = Set.fromList $ map itemName [],
-    objects = Set.fromList $ map objectName [],
+    objects = Set.fromList $ map objectName [statue],
     persons = Set.fromList $ map personName [],
-    locDescription = ["Normal fishy street. There''s a giant statue at the center."]
+    locDescription = ["Normal fishy street. There's a giant statue at the center."]
 }
 
 market :: Location
@@ -217,9 +219,9 @@ market = Location {
     items = Set.fromList $ map itemName [],
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [],
-    locDescription = ["There are many merchant''s booths filled with a variety of things that you''ve never seen before.",
-    "You see a mechanic vendor at the end of an alley, he might have what you''ve been looking for.",
-    "Along the road you see fancy jewelery shop and a supermarket with signboard that says fish food"
+    locDescription = ["There are many merchant's booths filled with a variety of things that you've never seen before.",
+    "You see a " ++ colorText Blue "mechanic vendor" ++ " at the end of an alley, he might have what you've been looking for.",
+    "Along the road you see " ++ colorText Blue "fancy jewelery shop" ++ " and a " ++ colorText Blue "supermarket" ++ " with signboard that says fish food"
     ]
 }
 
@@ -234,8 +236,8 @@ mechanic_shop = Location {
     items = Set.fromList $ map itemName [energySource],
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [mechanic],
-    locDescription = ["It''s a tiny shop filled with gears, tools and heavy machinery.",
-    "You can see a variety of batteries on the top shelf behind the seller."
+    locDescription = ["It's a tiny shop filled with gears, tools and heavy machinery.",
+    "You can see a variety of " ++ colorText Green "batteries" ++ " on the top shelf behind the seller."
     ]
 }
 
@@ -263,8 +265,8 @@ junkyard = Location {
             [
                 ("e", locName streets)
             ],
-    items = Set.fromList $ map itemName [],
-    objects = Set.fromList $ map objectName [],
+    items = Set.fromList $ map itemName [lever],
+    objects = Set.fromList $ map objectName [trash_pile],
     persons = Set.fromList $ map personName [],
     locDescription = ["What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."]
 }
@@ -281,7 +283,7 @@ elevator = Location {
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [],
     locDescription = [
-    "You come closer to check out the out of place elevator, it has seen better days, that''s for sure.",
+    "You come closer to check out the out of place elevator, it has seen better days, that's for sure.",
     "You find mulitple parts missing, it seems hopeless that this old piece of junk could ever work again, and where would it even lead?",
     "Then it strikes you, sneaking about through the kingdom gained you some precious information.",
     "You recognize the elevator as ancient means of transportation that leads to the surface!",
@@ -304,7 +306,7 @@ elevator_room = Location {
     persons = Set.fromList $ map personName [],
     locDescription = [
     "You find yourself in an old, desolated room, seemingly lost to time. You look around, but see nothing but trinkets and antiques.",
-    "You''re ready to turn back, but something catches your eye ... an elevator?"
+    "You're ready to turn back, but something catches your eye ... an elevator?"
 ]
 }
 
@@ -322,7 +324,7 @@ outskirts = Location {
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [],
     locDescription = [
-    "After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn''t walked these roads for years.",
+    "After straying a bit from the lovely town you reach the silent and barren outskirts. They say a living soul hasn't walked these roads for years.",
     "In the distance you notice a small cottage that stands out in the middle of the nothingness."
 ]
 }
@@ -340,9 +342,9 @@ kings_chambers = Location {
     objects = Set.fromList $ map objectName [],
     persons = Set.fromList $ map personName [king],
     locDescription = [
-    "The golden door opens before you, you weren''t sure what to expect, but this certainly wasn''t it.",
+    "The golden door opens before you, you weren't sure what to expect, but this certainly wasn't it.",
     "You are now standing before the King himself and his court.",
     "This lavish chamber with riches beyond your comprehension on full display, will be the place your fate is decided.",
-    "You feel a sense of dread as you understand the weight of the situation you''re in.\\n"
+    "You feel a sense of dread as you understand the weight of the situation you're in.\\n"
 ]
 }
