@@ -23,10 +23,10 @@ data State = State {
 
 initState :: IO State
 initState = do
-    let startLocation = home
+    let startLocation = kitchen
 
     -- Lists for automatic Map generation
-    let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets]
+    let locations = [home, lake, cell, prison_corridor, abandoned_cell, staircase, hall, kitchen, streets, market, fish_food_shop, mechanic_shop,jewelry_shop, junkyard, outskirts, elevator, elevator_room, kings_chambers]
     let items = [fishing_rod, cell_key, note, schema, sharktooth_necklace, fish_costume, strawberry_bait, rope, cabinet_key, energySource, lever, cake]
     let objects = [water, door, hole, painting, historical_painting, chest, tables, shelves, toolbox, cabinet]
     let persons = [cat, guard, king, shady_dealer, mechanic, fancy_jeweler]

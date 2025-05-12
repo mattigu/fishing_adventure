@@ -41,7 +41,7 @@ go direction state = do
         Just targetLocation -> do
             return state {currentLocation = targetLocation}
         _ -> do
-            putStr "Can''t go that way\n"
+            putStrLn "Can''t go that way"
             return state
 
     where
