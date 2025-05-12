@@ -35,7 +35,8 @@ go direction state = do
                         "THE END - Lazy ending"]
                     exitSuccess
         Just targetLocation | direction == "n" && locName (currentLocation state) == locName outskirts -> do
-            goEnding state
+            newState <- goEnding state
+            return newState
 
         -- Normal use case
         Just targetLocation -> do
