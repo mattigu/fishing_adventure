@@ -14,7 +14,7 @@ go :: String -> State -> IO State
 go direction state = do
     case targetLocation of
         --  First ending condition
-        Just home | not $ isFactTrue WentFishing $ facts state -> do
+        Just targetLocation | not $ isFactTrue WentFishing $ facts state -> do
             putStrLn "Are you sure you want to go fishing today"
             answer <- askYesNo
             case answer of

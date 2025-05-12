@@ -4,7 +4,13 @@ data Item = Item {
     itemName :: String,
     itemDescription :: [String],
     isVisible :: Bool -- Non visible items can't be picked up and do not appear when using look.
-} deriving (Eq, Ord)
+}
+
+instance Eq Item where
+    i1 == i2 = itemName i1 == itemName i2
+
+instance Ord Item where
+    compare i1 i2 = compare (itemName i1) (itemName i2)
 
 instance Show Item where
     show item = unlines $ itemDescription item
@@ -20,7 +26,7 @@ cell_key :: Item
 cell_key = Item {
     itemName = "cell key",
     itemDescription = ["A rusty key."],
-    isVisible = False
+    isVisible = True
 }
 
 fish_costume :: Item
@@ -46,9 +52,9 @@ cabinet_key = Item {
 
 strawberry_bait :: Item
 strawberry_bait = Item {
-    itemName = "strawberry bait",
+    itemName = "bait",
     itemDescription = ["'I need to buy this stuff more often', you think to yourself."],
-    isVisible = False
+    isVisible = True
 }
 
 rope :: Item

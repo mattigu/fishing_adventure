@@ -17,9 +17,15 @@ data Location = Location {
     objects :: Set.Set String,
     persons :: Set.Set String
 }
+
+instance Eq Location where
+  l1 == l2 = locName l1 == locName l2
+
 -- Makes it possible to print(targetLocation) to get description
 instance Show Location where
     show loc = unlines $ locDescription loc
+-- instance Show Location where
+--     show loc = show (paths loc)
 
 deleteItemFromLocation :: String -> Location -> Location
 deleteItemFromLocation item location =
@@ -53,7 +59,7 @@ lake = Location {
     paths =
         Map.fromList
             [
-                ("s",locName home)
+                ("s", locName home)
             ],
     items = Set.fromList $ map itemName [],
     objects = Set.fromList $ map objectName [water],
@@ -121,7 +127,7 @@ staircase = Location {
                 ("e", locName prison_corridor),
                 ("u", locName hall)
             ],
-    items = Set.fromList $ map itemName [fish_costume],
+    items = Set.fromList $ map itemName [fish_costume, fishing_rod],
     objects = Set.fromList $ map objectName [chest],
     persons = Set.fromList $ map personName [],
     locDescription = [
@@ -158,7 +164,7 @@ kitchen = Location {
                 ("n", locName streets)
             ],
     items = Set.fromList $ map itemName [rope],
-    objects = Set.fromList $ map objectName [shelves, toolbox, tables],
+    objects = Set.fromList $ map objectName [shelves, toolbox, tables, cabinet],
     persons = Set.fromList $ map personName [],
     locDescription = [
         "An empty kitchen filled with various bugs, worms and other yummy fish food."]

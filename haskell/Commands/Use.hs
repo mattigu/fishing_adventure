@@ -41,8 +41,10 @@ use name obj state =
 useItemOn :: String -> String -> State -> IO State
 useItemOn "fishing rod" "water" state = do
     printLines text
-    return state{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state }
+    return newState{ currentLocation = cell, inventory = deleteItem fishing_rod $ inventory state }
     where
+        -- updates fishing rod visibility and description
+        newState = updateItems fishing_rod{isVisible=False, itemDescription=["You thought it was gone forever. It''s still as good as new."]} state
         text = [
             "It's a good day. You pull fish after fish with no sign of stopping.",
             "After a few hours you cast your fishing rod one last time.",
@@ -59,11 +61,14 @@ useItemOn "cell key" "door" state = do
             return state
         _ -> do
             printLines text
-            return newState{ facts = addFact CellUnlocked $ facts state }
+            let newLocation = addPath ("n", locName prison_corridor) $ currentLocation state
+            let newState = updateLocations newLocation state
+            let finalState = newState { facts = addFact CellUnlocked $ facts newState }
+            return finalState
     where
         text = ["You open the cell."]
-        newLocation = addPath ("n", locName prison_corridor) $ currentLocation state
-        newState = updateLocations newLocation state
+
+
 
 useItemOn "fishing rod" "hole" state = do
     case isFactTrue GotNecklace $ facts state of
@@ -86,17 +91,15 @@ useItemOn "cabinet key" "cabinet" state = do
             return state
         _ -> do
             printLines text
-            return newStateFinal { facts = addFact CabinetUnlocked $ facts state }
+            return newStateFinal { currentLocation=updatedLoc, facts = addFact CabinetUnlocked $ facts state }
     where
         text = ["The cabinet opens with a quiet click."]
         currLoc = currentLocation state
         updatedLoc = addToLocation strawberry_bait currLoc
-        updatedLoc1 = deleteFromLocation cabinet updatedLoc
         newCabinet = cabinet{objectDescription =
             ["The fancy cabinet is filled with your strawberry flavoured " ++ colorText Red "bait" ++ ".",
             "You''re happy knowing it''s a hit among the fish"]}
-        updatedLoc2 = addToLocation newCabinet updatedLoc1
-        newState = updateLocations updatedLoc2 state
+        newState = updateLocations updatedLoc state
         newStateFinal = updateObjects newCabinet newState
 
 

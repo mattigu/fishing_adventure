@@ -8,7 +8,8 @@ import Utils.SplitAtWord
 import Utils.PrintUtils
 
 introductionText = [
-    "Introduction"
+    "You wake up with the sun shining on your face. Your cat is still sleeping, curled up in the blanket beside you.",
+    "It''s time to get ready and go fishing."
     ]
 
 instructionsText = [
@@ -21,6 +22,7 @@ instructionsText = [
     "inspect X      -- print a description of X",
     "inventory      -- to see your inventory.",
     "look           -- look around again",
+    "say X          -- say something(X)",
     "quit           -- to end the game and quit.",
     ""
     ]
@@ -71,6 +73,10 @@ gameLoop state = do
             printInstructions
             gameLoop state
 
+        ("say" : what) -> do
+            newState <- say (unwords what) state
+            gameLoop newState
+
         ("talk" : name) -> do
             talk (unwords name) state
             gameLoop state
@@ -90,6 +96,7 @@ gameLoop state = do
 
 main = do
     printIntroduction
+    putStrLn ""
     printInstructions
     state <- initState
     gameLoop state

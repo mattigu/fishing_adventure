@@ -75,7 +75,7 @@ toolbox :: Object
 toolbox = Object {
     objectName = "toolbox",
     objectDescription = [
-    "Inside you find multiple knives, hammers, a" ++ colorText Red "rope" ++ "and other tools",
+    "Inside you find multiple knives, hammers, a " ++ colorText Red "rope" ++ " and other tools",
     "There is blood on one of the knives"]
 }
 
