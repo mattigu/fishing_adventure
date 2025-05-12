@@ -109,8 +109,8 @@ abandoned_cell = Location {
             [
                 ("s", locName prison_corridor)
             ],
-    items = Set.fromList $ map itemName [],
-    objects = Set.fromList $ map objectName [hole],
+    items = Set.fromList $ map itemName [note, schema],
+    objects = Set.fromList $ map objectName [hole, skeleton],
     persons = Set.fromList $ map personName [],
     locDescription = [
     "The door to this cell are demolished as if something big crashed into them.",
@@ -263,8 +263,8 @@ junkyard = Location {
             [
                 ("e", locName streets)
             ],
-    items = Set.fromList $ map itemName [],
-    objects = Set.fromList $ map objectName [],
+    items = Set.fromList $ map itemName [lever],
+    objects = Set.fromList $ map objectName [trash_pile],
     persons = Set.fromList $ map personName [],
     locDescription = ["What a ginormous \ESC[36m\ESC[1m pile of rubbish \ESC[0m. You can see something shiny on the very far tip of this mountain."]
 }

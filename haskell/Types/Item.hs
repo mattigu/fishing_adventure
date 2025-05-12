@@ -35,7 +35,7 @@ schema = Item {
     itemDescription = [
             "It's a schema of an ancient elevator that leads to the surface.",
             "There are some parts marked with red circles, maybe a note can explain what they mean."],
-    isVisible = False
+    isVisible = True
 }
 
 note :: Item
@@ -48,7 +48,7 @@ note = Item {
             "    - energy source",
             "    - lever",
             "Maybe you''ll have more luck than i did."],
-    isVisible = False
+    isVisible = True
 }
 
 fish_costume :: Item
@@ -89,15 +89,15 @@ rope = Item {
 energySource:: Item
 energySource = Item {
     itemName = "energySource",
-    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
-    isVisible = True
+    itemDescription = ["No one here uses them anymore, it''s a relic of the past perfect for an ancient elevator"],
+    isVisible = False
 }
 
 lever :: Item
 lever = Item {
     itemName = "lever",
-    itemDescription = ["Your trusty fishing rod. You''ll need it today."],
-    isVisible = True
+    itemDescription = ["Comically large lever"],
+    isVisible = False
 }
 
 cake :: Item

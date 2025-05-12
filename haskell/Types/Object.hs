@@ -96,3 +96,12 @@ cabinet = Object {
         "Fancy cabinet covered in floral pattern. It''s locked, you will need a key to unlock it."
     ]
 }
+
+trash_pile :: Object
+trash_pile = Object {
+    objectName = "trash pile",
+    objectDescription = [
+        "Really big pile of trash, bigger that you''ve ever seen.",
+        "You start to wonder how much of water pollution is really human''s dooing, and how much is caused by its rightful inhabitants"
+    ]
+}

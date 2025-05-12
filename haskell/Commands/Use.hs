@@ -102,6 +102,24 @@ useItemOn "cabinet key" "cabinet" state = do
         newState = updateLocations updatedLoc state
         newStateFinal = updateObjects newCabinet newState
 
+useItemOn "fishing rod" "trash pile" state = do
+    let inv = inventory state
+    case (not (isFactTrue TriedFishingLever $ facts state)) of
+        True -> do
+            printLines [
+                "You were too weak and your aim isn''t that great, you must lock in and use some force and focus. Try again"]
+            let newFacts = addFact TriedFishingLever $ facts state
+            return state{ facts=newFacts }
+        False -> do
+            if isInInventory lever inv then do
+                printLines [
+                    "There's nothing to catch."]
+                return state
+            else do
+                printLines [
+                    "The hook perfectly wraps around the lever and you pull it down.",
+                    "You you acquire lever."]
+                return state{inventory = addItem lever $ inventory state}
 
 useItemOn name obj state = do
     putStrLn $ name ++ obj

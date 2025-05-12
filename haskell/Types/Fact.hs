@@ -3,7 +3,7 @@ module Types.Fact where
 import qualified Data.Set as Set
 import qualified Data.Coerce as Coerce
 
-data Fact = WentFishing | WearingCostume | SaidShark | CellUnlocked | GotNecklace | CabinetUnlocked deriving (Eq, Ord, Show)
+data Fact = WentFishing | WearingCostume | SaidShark | CellUnlocked | GotNecklace | CabinetUnlocked | TriedFishingLever deriving (Eq, Ord, Show)
 
 newtype Facts = Facts (Set.Set Fact)
 
